@@ -17,7 +17,7 @@ test.beforeEach(async({context})=>{
 for(const width of [320,390,1440]){
  test(`Historical 237, ten encounters, invitation preview, refresh and history at ${width}`,async({page})=>{
   await page.setViewportSize({width,height:900});await page.goto('/council-of-life');
-  await expect(page.getByRole('region',{name:'Current Circle'})).toContainText('Circle 241');
+  await expect(page.getByRole('region',{name:'Current Circle'})).toContainText('Circle 242');
   await expect(page.getByRole('region',{name:'Previous Circle 236'})).toContainText('Circle 236');
   await expect(page.getByRole('heading',{name:'Historical Circle · 235'})).toBeVisible();
   await dismissTrail(page);
@@ -47,7 +47,7 @@ for(const width of [320,390,1440]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.screenshot({path:`output/playwright/circle237-integration/${test.info().project.name}-2d-${width}.png`});
   await page.getByRole('link',{name:'Return to the Council Canopy'}).click();
-  await expect(page.getByRole('region',{name:'Current Circle'})).toContainText('Circle 241');
+  await expect(page.getByRole('region',{name:'Current Circle'})).toContainText('Circle 242');
  });
 }
 test('TETOL Canopy reaches spatial237 and all ten frames accept real touch',async({browser})=>{
@@ -58,7 +58,7 @@ test('TETOL Canopy reaches spatial237 and all ten frames accept real touch',asyn
  await page.goto('/');await page.getByRole('button',{name:'Dismiss trail',exact:true}).click({timeout:3000}).catch(()=>{});
  await page.getByRole('button',{name:'Council of Life The Canopy'}).click();
  await expect(page.getByRole('link',{name:'Revisit Circle 237 in the original 3D TETOL Council Deck →'})).toHaveAttribute('href','/tetol/circle-235/pre-fire/tetol.html?circle=237#croom');
- await expect(page.getByRole('link',{name:'Remember the historical Circle 235 TETOL →'})).toHaveAttribute('href','/tetol/circle-235/pre-fire/tetol.html#croom');
+ await expect(page.getByRole('link',{name:'Remember the historical Circle 235 TETOL →'})).toHaveAttribute('href','/tetol/circle-235/pre-fire/tetol.html?circle=235#croom');
  await page.goto('/council/237?mode=spatial'); // Legacy experimental study tested separately from real TETOL.
  for(const [index,c] of roster.entries()){
   await expect(page.getByText('This simple 3D frame gallery is an experimental companion study',{exact:false})).toBeVisible();
