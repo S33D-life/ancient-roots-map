@@ -13,7 +13,7 @@ export default function FoundingGatewayPage() {
     <Header />
     <main className="mx-auto w-full max-w-5xl px-4 pb-24 space-y-8" style={{ paddingTop: 'var(--content-top)' }}>
       <header className="pt-8 space-y-4">
-        <p className="text-sm font-serif tracking-wide text-muted-foreground">A founding invitation · being prepared</p>
+        <p className="text-sm font-serif tracking-wide text-muted-foreground">A founding invitation</p>
         <h1 className="font-serif text-3xl sm:text-5xl leading-tight">Welcome to S33D</h1>
         <p className="font-serif text-lg max-w-3xl">Discover ancient trees, share what life teaches you, and help grow a living library for everyone.</p>
       </header>
@@ -38,8 +38,10 @@ export default function FoundingGatewayPage() {
           <p>A private place for families and friends to gather chosen memories around an Ethereal Tree.</p>
           <p><strong>£33 Founding Grove:</strong> one year of S33D access including a private Life Grove with Founding Grove status. An S33D account is required. Your year begins when you activate your Grove.</p>
           <p>First invitations are planned from 21 December 2026. Manually issued invitations will support new and existing accounts.</p>
-          <p>No checkout is enabled here. Renewal price, access after the first year, and duration of Founding status after year one remain open decisions.</p>
-          <p>Private-media, account and recovery acceptance are required before inviting families.</p>
+          <a className={linkStyle} href="https://www.crowdfunder.co.uk/p/s33d" target="_blank" rel="noopener noreferrer">View the S33D Crowdfunder</a>
+          <p>Papaya Seed is the campaign recipient. No checkout is enabled on this page.</p>
+          <p>Renewal is optional. We intend to offer founders our lowest available renewal price for the equivalent service. Renewal details, memory access after non-renewal, and the duration of Founding status after year one must be confirmed before activation.</p>
+          <p>Life Grove activation is being prepared. Private-media, account and recovery checks must pass before invitations are issued.</p>
         </article>
         <article aria-labelledby="giveth-commons" className="rounded-2xl border border-border bg-card p-5 sm:p-7 space-y-4">
           <p className="text-sm text-muted-foreground">Voluntary public-goods support · Giveth</p>
@@ -53,7 +55,7 @@ export default function FoundingGatewayPage() {
       <footer className="border-t border-border pt-6 space-y-3">
         <h2 className="font-serif text-xl">An invitation, not a checkout</h2>
         <p>This page collects no personal details, expressions of interest or payments. The Ancient Friends map remains free.</p>
-        <p className="font-serif italic">The living commons remain free. Life Groves are an optional future service.</p>
+        <p className="font-serif italic">The living commons remain free. Founding Life Groves are being prepared for backer activation.</p>
       </footer>
     </main>
     <Footer />
