@@ -73,16 +73,16 @@ test('239 original Tree: real frames, first touch, all ten encounters, hearth, S
   await page.evaluate(()=>(window as any).TETOL_NAV.do('goTo','croom'));await expect(page.locator('#council-return')).toHaveAttribute('href','/council-of-life?from=spatial-council&circle=239#previous-circle-239');
   await page.locator('#council-time-tree a[rel=prev]').evaluate((el:HTMLElement)=>el.click());
   await expect(page).toHaveURL(/circle=238#croom$/);await expect(page.locator('#brandline')).toContainText('238 · HISTORICAL');
-  await page.locator('#council-time-tree a').filter({hasText:'Return to current · 242'}).evaluate((el:HTMLElement)=>el.click());
-  await expect(page).toHaveURL(/circle=242#croom$/);await page.waitForFunction(()=>!!(window as any).__tetol);await expect(page.locator('#brandline')).toContainText('242 · CURRENT / OPEN');
+  await page.locator('#council-time-tree a').filter({hasText:'Return to current · 243'}).evaluate((el:HTMLElement)=>el.click());
+  await expect(page).toHaveURL(/circle=243#croom$/);await page.waitForFunction(()=>!!(window as any).__tetol);await expect(page.locator('#brandline')).toContainText('243 · CURRENT / OPEN');
   expect(errors).toEqual([]);
 });
 
 test('239 retains the full 234–242 Time Tree and correct current return',async ({page}) => {
   await page.goto('/council/239'); const selector=page.getByRole('combobox',{name:'Choose a Council Circle'});
-  await expect(selector.locator('option')).toHaveText(['234 · HISTORICAL','235 · HISTORICAL','236 · HISTORICAL','237 · HISTORICAL','238 · HISTORICAL','239 · HISTORICAL','240 · HISTORICAL','241 · PREVIOUS','242 · CURRENT / OPEN']);
+  await expect(selector.locator('option')).toHaveText(['234 · HISTORICAL','235 · HISTORICAL','236 · HISTORICAL','237 · HISTORICAL','238 · HISTORICAL','239 · HISTORICAL','240 · HISTORICAL','241 · HISTORICAL','242 · PREVIOUS','243 · CURRENT / OPEN']);
   await page.getByRole('link',{name:'← Previous Circle',exact:true}).click();await expect(page).toHaveURL(/\/council\/238$/);
-  await page.getByRole('link',{name:'Return to current · 242',exact:true}).click();await expect(page).toHaveURL(/\/council\/circle-242\/index\.html$/);
+  await page.getByRole('link',{name:'Return to current · 243',exact:true}).click();await expect(page).toHaveURL(/\/council\/circle-242\/index\.html$/);
   await page.goBack();await expect(page).toHaveURL(/\/council\/238$/);await page.goForward();await expect(page).toHaveURL(/\/council\/circle-242\/index\.html$/);
 });
 

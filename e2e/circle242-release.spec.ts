@@ -56,8 +56,8 @@ test('242 original Tree: opening-pause clicks, ten folios, Time Tree and Staff R
   await expect(f.getByText('Learning note — '+c.learningNote,{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Return to the Council Deck',exact:true}).click();
  }
- await page.getByRole('link',{name:'← Previous Circle',exact:true}).click();await expect(page.locator('#brandline')).toContainText('241 · PREVIOUS');await drawRealFrame(page);
- await page.getByRole('link',{name:'Next Circle →',exact:true}).click();await expect(page.locator('#brandline')).toContainText('242 · CURRENT / OPEN');await drawRealFrame(page);
- await page.goBack();await expect(page.locator('#brandline')).toContainText('241 · PREVIOUS');
+ await page.getByRole('link',{name:'← Previous Circle',exact:true}).click();await expect(page.locator('#brandline')).toContainText('241 · HISTORICAL');await drawRealFrame(page);
+ await page.getByRole('link',{name:'Next Circle →',exact:true}).click();await expect(page.locator('#brandline')).toContainText('242 · PREVIOUS');await drawRealFrame(page);
+ await page.goBack();await expect(page.locator('#brandline')).toContainText('241 · HISTORICAL');
  await drawRealFrame(page);
 });

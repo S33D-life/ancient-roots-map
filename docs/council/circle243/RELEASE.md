@@ -1,0 +1,21 @@
+# Circle 243 · private Council-only release preparation
+
+Base:4a5aa294da6d545a8da4d2b4f193297c569f430b, the verified served privacy-corrected source. This candidate does not contain the subsequent Grove fulfilment/privacy or agent/voting changes on main. No backend changes, migration, reward, payment, real offering or Fire schedule are added.
+
+30November–6December2026. Thread:The Lantern of Remembrance. Inquiry:What light have we been given to pass on? Fire:null. Reuse the shared LivingFrame239 viewer and original dynamic TETOL edition loader; the original renderer and historical content files remain unchanged. The Time Tree current/previous presentation advances only inside this private candidate.
+
+Artwork/public-use clearance is PENDING. The catalogue therefore retains publicationApproved:false, PRIVATE_REVIEW and per-image pending rights. The edition loader rejects it on public hosts. No asset or transcript may be pushed to the public repository until separately cleared. Preparing this private build does not authorise publication. The final clearance metadata change needs a new exact commit and acceptance.
+
+Twenty derivative hashes/bytes are in asset-manifest.json; readable reverse text is byte-matched to the ten transcript files. Original private masters remain separate. Jasmine uses the permitted RC1 fallback, with a visible learning note; Rosemary retains its approved science-review qualification. No unverified library route or new Atlas record is invented.
+
+## Acceptance
+
+Run npm ci using supported Node20/npm10; npm run release-check; node scripts/check-council-public-bytes.mjs; npx playwright test --config playwright.circle243.config.ts; the existing main smoke, Living Frames and Council-demo suites. Network-isolated tests preserve real rendering while bounding idle GPU draws. Per-test budgets/assertions are retained. Existing historical tests update only current/previous rollover expectations.
+
+Native review remains a separate gate: physical iPhone Safari and VoiceOver; current243/inquiry, all ten front/reverse/full-image/transcript controls, mobile sheet/#grab and touch, orientation/safe areas,2D↔original3D, Time Tree243→242→243, Back/Forward/reload, Staff Room/Heartwood and unscheduled Fire. No account sign-in, saving, uploads or rewards. Emulation is not native acceptance.
+
+## Release and recovery gates
+
+Do not publish current main. After exact artwork/public-use clearance and completed acceptance, review the exact Council-only release SHA and separately authorise Lovable's existing project to sync that branch. Reconfirm source/artifact identity before a separate frontend publication GO; do not change DNS, audience, backend or permissions. Keep main and the frozen Canopy/species candidates unchanged.
+
+If a frontend restore is needed, prepare a reviewed selector-only source restore to242 on this privacy-corrected release lineage, retaining approved243 assets/history. Rebuild/test, then obtain a separate frontend publication GO. Do not History Revert, restore disclosure-bearing scripts, roll back backend privacy restrictions, delete historical assets or re-publish accumulated main changes accidentally.
