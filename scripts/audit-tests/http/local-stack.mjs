@@ -6,7 +6,7 @@ import {cpSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import postgres from 'postgres';
-import {connect} from 'node:net';
+import {connect,createServer} from 'node:net';
 import {build} from 'esbuild';
 import {createClient} from '@supabase/supabase-js';
 
@@ -14,6 +14,7 @@ const repo=process.cwd();
 const reportDir=resolve('output/grove-http');
 const statePath=join(process.env.RUNNER_TEMP||'/nonexistent','s33d-http-state.json');
 const secrets=new Set();
+const localProxies=[];
 export const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function redact(value){let s=String(value);for(const secret of secrets)if(secret)s=s.split(secret).join('[redacted]');return s.replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g,'[jwt]').replace(/postgres(?:ql)?:\/\/[^\s]+/g,'[local-db]').replace(/[a-f0-9]{40,128}/gi,'[token-or-hash]').slice(-5000);}
 function command(bin,args,{cwd=repo,quiet=false}={}){const r=spawnSync(bin,args,{cwd,encoding:'utf8',env:{...process.env,DO_NOT_TRACK:'1'},maxBuffer:12*1024*1024});if(r.status!==0)throw new Error(`Local command ${args[0]} failed: ${redact(r.stderr||r.stdout)}`);if(!quiet&&r.stderr)process.stdout.write(redact(r.stderr));return r.stdout;}
@@ -22,6 +23,7 @@ export function localURL(value){const u=new URL(value);assert(['127.0.0.1','loca
 export async function waitFor(fn,label,attempts=50){for(let i=0;i<attempts;i++){const value=await fn();if(value)return value;await new Promise(r=>setTimeout(r,200));}throw new Error(`Timed out: ${label}`);}
 
 export async function cleanup(){
+ for(const server of localProxies)await new Promise(resolve=>server.close(resolve));localProxies.length=0;
  if(!existsSync(statePath))return {started:false,closed:true};
  const state=JSON.parse(readFileSync(statePath,'utf8'));
  assert(/^s33d-http-\d+-\d+$/.test(state.project),'Unexpected cleanup project');
@@ -102,7 +104,16 @@ import_map = "./functions/import_map.json"
  const bundle=await build({stdin:{contents:`export {createClient} from ${JSON.stringify(sdk)}`,resolveDir:repo,loader:'js'},bundle:true,write:false,format:'esm',platform:'browser',conditions:['browser'],target:'es2022'});
  writeFileSync(join(work,'supabase/functions/sdk.js'),bundle.outputFiles[0].contents);
  writeFileSync(join(work,'supabase/functions/import_map.json'),JSON.stringify({imports:{'https://esm.sh/@supabase/supabase-js@2.81.0':'./sdk.js'}}));
- command(cli,['start','--network-id',network,'-x','studio,realtime,imgproxy,logflare,vector,supavisor'],{cwd:work});
+ // Docker internal bridges intentionally omit published-port NAT. Host-only TCP
+ // relays reach container IPs on that isolated bridge; they do not add egress.
+ const startup=spawn(cli,['start','--network-id',network,'-x','studio,realtime,imgproxy,logflare,vector,supavisor'],{cwd:work,env:{...process.env,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
+ let startupOutput='';startup.stdout.on('data',b=>{startupOutput=(startupOutput+b).slice(-16000);});startup.stderr.on('data',b=>{startupOutput=(startupOutput+b).slice(-16000);});
+ const completion=new Promise(resolve=>startup.once('close',code=>resolve(code)));
+ for(const [port,container,targetPort]of [[54322,'db',5432],[54321,'kong',8000],[54324,'inbucket',9000]]){
+  const server=createServer(socket=>{const result=spawnSync('docker',['inspect',`supabase_${container}_${project}`],{encoding:'utf8'});if(result.status!==0){socket.destroy();return;}const ip=JSON.parse(result.stdout)[0].NetworkSettings.Networks[network]?.IPAddress;if(!ip){socket.destroy();return;}const remote=connect({host:ip,port:targetPort});remote.on('error',()=>socket.destroy());socket.on('error',()=>remote.destroy());socket.pipe(remote);remote.pipe(socket);});
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});localProxies.push(server);
+ }
+ const startupCode=await completion;if(startupCode!==0)throw new Error('Local CLI startup failed: '+redact(startupOutput));
  const env=JSON.parse(command(cli,['status','-o','json'],{cwd:work,quiet:true}));
  for(const [key,value]of Object.entries(env))if(/key|secret|url/i.test(key)&&typeof value==='string'){secrets.add(value);if(/key|secret/i.test(key))console.log(`::add-mask::${value}`);}
  const api=env.API_URL;localURL(api);localURL(env.DB_URL);
