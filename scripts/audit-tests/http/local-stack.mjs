@@ -99,7 +99,7 @@ enabled = true
 policy = "per_worker"
 [functions.offering-media]
 verify_jwt = true
-import_map = "./functions/import_map.json"
+import_map = "./functions/offering-media/deno.json"
 `;
  writeFileSync(join(work,'supabase/config.toml'),config);
  for(const kind of ['confirmation','recovery'])writeFileSync(join(work,`supabase/${kind}.html`),'<a href="{{ .ConfirmationURL }}">Continue</a><p>S33D-TOKEN {{ .TokenHash }}</p><p>S33D-RETURN {{ .RedirectTo }}</p>');
@@ -114,7 +114,7 @@ import_map = "./functions/import_map.json"
  const sdk=join(runnerEnv.RUNNER_TEMP,'s33d-service-sdk/node_modules/@supabase/supabase-js/dist/module/index.js');
  const bundle=await build({stdin:{contents:`export {createClient} from ${JSON.stringify(sdk)}`,resolveDir:repo,loader:'js'},bundle:true,write:false,format:'esm',platform:'browser',conditions:['browser'],target:'es2022'});
  writeFileSync(join(work,'supabase/functions/sdk.js'),bundle.outputFiles[0].contents);
- writeFileSync(join(work,'supabase/functions/import_map.json'),JSON.stringify({imports:{'https://esm.sh/@supabase/supabase-js@2.81.0':'./sdk.js'}}));
+ writeFileSync(join(work,'supabase/functions/offering-media/deno.json'),JSON.stringify({imports:{'https://esm.sh/@supabase/supabase-js@2.81.0':'../sdk.js'}}));
  // Docker internal bridges intentionally omit published-port NAT. Host-only TCP
  // relays reach container IPs on that isolated bridge; they do not add egress.
  const startup=spawn(cli,['start','--network-id',network,'-x','studio,realtime,imgproxy,logflare,vector,supavisor,edge-runtime'],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1',SUPABASE_INTERNAL_IMAGE_REGISTRY:'docker.io'},stdio:['ignore','pipe','pipe']});
@@ -132,7 +132,7 @@ import_map = "./functions/import_map.json"
  console.log('Local service status acquired');
  const api=env.API_URL;localURL(api);localURL(env.DB_URL);
  const mail=env.INBUCKET_URL||'http://127.0.0.1:54324';localURL(mail);
- const edge=spawn(cli,['functions','serve','offering-media','--network-id',network,'--env-file',runtimeSettings],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1',SUPABASE_INTERNAL_IMAGE_REGISTRY:'docker.io'},stdio:['ignore','pipe','pipe']});
+ const edge=spawn(cli,['functions','serve','offering-media','--network-id',network,'--env-file',runtimeSettings,'--import-map',join(work,'supabase/functions/offering-media/deno.json')],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1',SUPABASE_INTERNAL_IMAGE_REGISTRY:'docker.io'},stdio:['ignore','pipe','pipe']});
  console.log('Starting unchanged local media runtime');
  let edgeLog='';edge.stdout.on('data',b=>{edgeLog=redact(edgeLog+b);});edge.stderr.on('data',b=>{edgeLog=redact(edgeLog+b);});
  writeFileSync(statePath,JSON.stringify({project,network,work,cli,edgePID:edge.pid}));
@@ -151,6 +151,7 @@ import_map = "./functions/import_map.json"
  // Readiness is a real endpoint response; JWT validation is not disabled.
  try{await waitFor(async()=>{try{return (await safeFetch(api+'/functions/v1/offering-media',{method:'POST',headers:{apikey:env.ANON_KEY,Authorization:`Bearer ${env.ANON_KEY}`,'Content-Type':'application/json'},body:'{}'})).status===400;}catch{return false;}},'actual media runtime',100);}catch(error){throw new Error(error.message+': '+edgeLog);}
  const edgeContainer=JSON.parse(docker(['inspect',`supabase_edge_runtime_${project}`]))[0];assert.deepEqual(Object.keys(edgeContainer.NetworkSettings.Networks),[network]);
+ const functionConfig=JSON.parse(edgeContainer.Config.Env.find(v=>v.startsWith('SUPABASE_INTERNAL_FUNCTIONS_CONFIG=')).split('=').slice(1).join('='));assert(functionConfig['offering-media'].verifyJWT);assert(functionConfig['offering-media'].importMapPath.endsWith('/offering-media/deno.json'));
  const edgeImage=JSON.parse(docker(['image','inspect',edgeContainer.Image]))[0];images.push({image:edgeContainer.Config.Image,digests:edgeImage.RepoDigests||[],id:edgeContainer.Image});
  ctx.receipt={dependencyPreparationImage:denoImage,bootstrapSHA256:sha(readFileSync(bootstrap)),cli:'2.81.3',sdk:'2.81.0 offline bundle',internalNetwork:true,loopbackPorts:true,images,mediaSourceHash:sha(readFileSync('supabase/functions/offering-media/index.ts')),sdkHash:sha(bundle.outputFiles[0].contents)};
  return ctx;
