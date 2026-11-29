@@ -16,10 +16,12 @@ const statePath=join(runnerEnv.RUNNER_TEMP||'/nonexistent','s33d-http-state.json
 import {secrets,sha,redact,localURL,waitFor} from './support.mjs';
 const localProxies=[];
 const relaySockets=new Set();
+let cleanupPromise;
 function command(bin,args,{cwd=repo,quiet=false}={}){const r=spawnSync(bin,args,{cwd,encoding:'utf8',env:{...runnerEnv,DO_NOT_TRACK:'1',SUPABASE_INTERNAL_IMAGE_REGISTRY:'docker.io'},maxBuffer:12*1024*1024});if(r.status!==0)throw new Error(`Local command ${args[0]} failed: ${redact(r.stderr||r.stdout)}`);if(!quiet&&r.stderr)process.stdout.write(redact(r.stderr));return r.stdout;}
 const docker=(args)=>command('docker',args,{quiet:true});
 
-export async function cleanup(){
+export function cleanup(){return cleanupPromise??=cleanupResources();}
+async function cleanupResources(){
  for(const socket of relaySockets)socket.destroy();relaySockets.clear();
  for(const server of localProxies)await new Promise(resolve=>server.close(resolve));localProxies.length=0;
  if(!existsSync(statePath))return {started:false,closed:true};
@@ -139,7 +141,7 @@ import_map = "./functions/offering-media/deno.json"
  const safeFetch=async(input,options)=>{const value=typeof input==='string'?input:input.url;try{localURL(value);}catch{blocked.push('rejected-nonlocal');throw new Error('Nonlocal fixture connection blocked');}requests.push(new URL(value).pathname);return fetch(input,{...options,signal:options?.signal||AbortSignal.timeout(15000)});};
  const client=(token=null)=>createClient(api,env.ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:safeFetch,headers:token?{Authorization:`Bearer ${token}`}:{}}});
  const admin=createClient(api,env.SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:safeFetch}});
- const db=postgres(env.DB_URL,{max:4});
+ const db=postgres(env.DB_URL,{max:1,onnotice:()=>{}});
  const results=[];const ctx={api,mail,env,db,client,admin,safeFetch,secrets,results,work,network,requests,blocked,edge,edgeLog:()=>edgeLog};
  ctx.check=async(name,fn)=>{try{await fn();results.push({name,status:'PASS'});console.log('PASS '+name);}catch(e){results.push({name,status:'FAIL',error:redact(e.message),code:e.code});console.error('FAIL '+name+': '+redact(e.message));}};
  console.log('Local-only service containment verified');
@@ -154,6 +156,6 @@ import_map = "./functions/offering-media/deno.json"
 
 async function run(){let ctx;try{ctx=await start();await (await import('./grove.mjs')).runGrove(ctx);if(existsSync(join(repo,'scripts/audit-tests/http/founding.mjs')))await(await import('./founding.mjs')).runFounding(ctx);assert.equal(ctx.blocked.length,0,'Unexpected nonlocal request attempt');ctx.receipt.results=ctx.results;ctx.receipt.localRequests=ctx.requests.length;ctx.receipt.nonlocalRequests=0;writeFileSync(join(reportDir,'acceptance.json'),JSON.stringify(ctx.receipt,null,2)+'\n');if(ctx.results.some(r=>r.status!=='PASS'))process.exitCode=1;}catch(e){console.error('FAIL isolated setup: '+redact(e.message));if(ctx)writeFileSync(join(reportDir,'acceptance.json'),JSON.stringify({...ctx.receipt,results:ctx.results,setupFailure:redact(e.message)},null,2)+'\n');process.exitCode=1;}finally{if(ctx){ctx.edge.kill('SIGTERM');await ctx.db.end({timeout:2});}await cleanup();}}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
- process.once('SIGTERM',()=>{void cleanup().finally(()=>process.exit(124));});
+ for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>{void cleanup().finally(()=>process.exit(124));});
  if(process.argv.includes('--cleanup'))await cleanup();else await run();
 }
