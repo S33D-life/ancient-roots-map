@@ -1,5 +1,6 @@
 /** CI-only real local services. Never links a project or accepts production credentials. */
 import assert from 'node:assert/strict';
+import {env as runnerEnv} from 'node:process';
 import {spawn,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {cpSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -12,12 +13,12 @@ import {createClient} from '@supabase/supabase-js';
 
 const repo=process.cwd();
 const reportDir=resolve('output/grove-http');
-const statePath=join(process.env.RUNNER_TEMP||'/nonexistent','s33d-http-state.json');
+const statePath=join(runnerEnv.RUNNER_TEMP||'/nonexistent','s33d-http-state.json');
 const secrets=new Set();
 const localProxies=[];
 export const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function redact(value){let s=String(value);for(const secret of secrets)if(secret)s=s.split(secret).join('[redacted]');return s.replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g,'[jwt]').replace(/postgres(?:ql)?:\/\/[^\s]+/g,'[local-db]').replace(/[a-f0-9]{40,128}/gi,'[token-or-hash]').slice(-5000);}
-function command(bin,args,{cwd=repo,quiet=false}={}){const r=spawnSync(bin,args,{cwd,encoding:'utf8',env:{...process.env,DO_NOT_TRACK:'1'},maxBuffer:12*1024*1024});if(r.status!==0)throw new Error(`Local command ${args[0]} failed: ${redact(r.stderr||r.stdout)}`);if(!quiet&&r.stderr)process.stdout.write(redact(r.stderr));return r.stdout;}
+function command(bin,args,{cwd=repo,quiet=false}={}){const r=spawnSync(bin,args,{cwd,encoding:'utf8',env:{...runnerEnv,DO_NOT_TRACK:'1'},maxBuffer:12*1024*1024});if(r.status!==0)throw new Error(`Local command ${args[0]} failed: ${redact(r.stderr||r.stdout)}`);if(!quiet&&r.stderr)process.stdout.write(redact(r.stderr));return r.stdout;}
 const docker=(args)=>command('docker',args,{quiet:true});
 export function localURL(value){const u=new URL(value);assert(['127.0.0.1','localhost','[::1]'].includes(u.hostname),'Non-loopback URL rejected');assert(['http:','postgres:','postgresql:'].includes(u.protocol),'Unexpected URL scheme');return u;}
 export async function waitFor(fn,label,attempts=50){for(let i=0;i<attempts;i++){const value=await fn();if(value)return value;await new Promise(r=>setTimeout(r,200));}throw new Error(`Timed out: ${label}`);}
@@ -27,12 +28,12 @@ export async function cleanup(){
  if(!existsSync(statePath))return {started:false,closed:true};
  const state=JSON.parse(readFileSync(statePath,'utf8'));
  assert(/^s33d-http-\d+-\d+$/.test(state.project),'Unexpected cleanup project');
- assert(state.work.startsWith(process.env.RUNNER_TEMP+'/'),'Unexpected cleanup directory');
+ assert(state.work.startsWith(runnerEnv.RUNNER_TEMP+'/'),'Unexpected cleanup directory');
  if(state.edgePID){try{process.kill(state.edgePID,'SIGTERM');}catch{/* already closed */}}
  // Only this unique job-owned network and its containers may be removed.
  const inspect=spawnSync('docker',['network','inspect',state.network],{encoding:'utf8'});
  if(inspect.status===0){const net=JSON.parse(inspect.stdout)[0];for(const id of Object.keys(net.Containers||{}))docker(['rm','-f',id]);}
- spawnSync(state.cli,['stop','--project-id',state.project,'--no-backup'],{cwd:state.work,encoding:'utf8',env:{...process.env,DO_NOT_TRACK:'1'}});
+ spawnSync(state.cli,['stop','--project-id',state.project,'--no-backup'],{cwd:state.work,encoding:'utf8',env:{...runnerEnv,DO_NOT_TRACK:'1'}});
  const volumes=docker(['volume','ls','--format','{{.Name}}']).trim().split('\n').filter(x=>x.endsWith('_'+state.project));
  for(const v of volumes)docker(['volume','rm',v]);
  if(inspect.status===0)docker(['network','rm',state.network]);
@@ -46,11 +47,11 @@ export async function cleanup(){
 
 async function start(){
  assert.equal(process.platform,'linux','Services run on disposable Linux CI only');
- assert.equal(process.env.GITHUB_ACTIONS,'true','Requires disposable CI runner');
- for(const key of ['SUPABASE_ACCESS_TOKEN','SUPABASE_PROJECT_ID','SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY','DATABASE_URL'])assert(!process.env[key],`Inherited ${key} forbidden`);
- const project=`s33d-http-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`;
- const work=join(process.env.RUNNER_TEMP,project);const network=project;const cli=process.env.S33D_TEST_CLI;
- assert(cli?.startsWith(process.env.RUNNER_TEMP+'/'),'Only job-local pinned CLI permitted');
+ assert.equal(runnerEnv.GITHUB_ACTIONS,'true','Requires disposable CI runner');
+ for(const key of ['SUPABASE_ACCESS_TOKEN','SUPABASE_PROJECT_ID','SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY','DATABASE_URL'])assert(!runnerEnv[key],`Inherited ${key} forbidden`);
+ const project=`s33d-http-${runnerEnv.GITHUB_RUN_ID}-${runnerEnv.GITHUB_RUN_ATTEMPT}`;
+ const work=join(runnerEnv.RUNNER_TEMP,project);const network=project;const cli=runnerEnv.S33D_TEST_CLI;
+ assert(cli?.startsWith(runnerEnv.RUNNER_TEMP+'/'),'Only job-local pinned CLI permitted');
  mkdirSync(join(work,'supabase/functions'),{recursive:true});mkdirSync(reportDir,{recursive:true});
  writeFileSync(statePath,JSON.stringify({project,network,work,cli}));
  docker(['network','create','--internal','-o','com.docker.network.bridge.host_binding_ipv4=127.0.0.1',network]);
@@ -100,13 +101,13 @@ import_map = "./functions/import_map.json"
  writeFileSync(join(work,'supabase/config.toml'),config);
  for(const kind of ['confirmation','recovery'])writeFileSync(join(work,`supabase/${kind}.html`),'<a href="{{ .ConfirmationURL }}">Continue</a><p>S33D-TOKEN {{ .TokenHash }}</p><p>S33D-RETURN {{ .RedirectTo }}</p>');
  cpSync('supabase/functions/offering-media',join(work,'supabase/functions/offering-media'),{recursive:true});
- const sdk=join(process.env.RUNNER_TEMP,'s33d-service-sdk/node_modules/@supabase/supabase-js/dist/module/index.js');
+ const sdk=join(runnerEnv.RUNNER_TEMP,'s33d-service-sdk/node_modules/@supabase/supabase-js/dist/module/index.js');
  const bundle=await build({stdin:{contents:`export {createClient} from ${JSON.stringify(sdk)}`,resolveDir:repo,loader:'js'},bundle:true,write:false,format:'esm',platform:'browser',conditions:['browser'],target:'es2022'});
  writeFileSync(join(work,'supabase/functions/sdk.js'),bundle.outputFiles[0].contents);
  writeFileSync(join(work,'supabase/functions/import_map.json'),JSON.stringify({imports:{'https://esm.sh/@supabase/supabase-js@2.81.0':'./sdk.js'}}));
  // Docker internal bridges intentionally omit published-port NAT. Host-only TCP
  // relays reach container IPs on that isolated bridge; they do not add egress.
- const startup=spawn(cli,['start','--network-id',network,'-x','studio,realtime,imgproxy,logflare,vector,supavisor'],{cwd:work,env:{...process.env,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
+ const startup=spawn(cli,['start','--network-id',network,'-x','studio,realtime,imgproxy,logflare,vector,supavisor'],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
  let startupOutput='';startup.stdout.on('data',b=>{startupOutput=(startupOutput+b).slice(-16000);});startup.stderr.on('data',b=>{startupOutput=(startupOutput+b).slice(-16000);});
  const completion=new Promise(resolve=>startup.once('close',code=>resolve(code)));
  for(const [port,container,targetPort]of [[54322,'db',5432],[54321,'kong',8000],[54324,'inbucket',9000]]){
@@ -118,7 +119,7 @@ import_map = "./functions/import_map.json"
  for(const [key,value]of Object.entries(env))if(/key|secret|url/i.test(key)&&typeof value==='string'){secrets.add(value);if(/key|secret/i.test(key))console.log(`::add-mask::${value}`);}
  const api=env.API_URL;localURL(api);localURL(env.DB_URL);
  const mail=env.INBUCKET_URL||'http://127.0.0.1:54324';localURL(mail);
- const edge=spawn(cli,['functions','serve','offering-media'],{cwd:work,env:{...process.env,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
+ const edge=spawn(cli,['functions','serve','offering-media'],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
  let edgeLog='';edge.stdout.on('data',b=>{edgeLog=redact(edgeLog+b);});edge.stderr.on('data',b=>{edgeLog=redact(edgeLog+b);});
  writeFileSync(statePath,JSON.stringify({project,network,work,cli,edgePID:edge.pid}));
  const net=JSON.parse(docker(['network','inspect',network]))[0];assert(net.Internal,'Container egress is not isolated');
