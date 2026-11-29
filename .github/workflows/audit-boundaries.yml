@@ -43,3 +43,41 @@ jobs:
           for test in scripts/audit-tests/*.mjs; do
             node "$test"
           done
+  local-auth-storage:
+    runs-on: ubuntu-24.04
+    # A separate cold-start service job; existing SQL/browser budgets are unchanged.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Install checksum-pinned job-local Supabase CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/s33d-cli-bin"
+          curl --fail --location --retry 3 https://github.com/supabase/cli/releases/download/v2.81.3/supabase_linux_amd64.tar.gz --output "$RUNNER_TEMP/supabase.tar.gz"
+          echo "2938de97c4ee1d15de4affe9bfdac3dd665bc57d264f69101482133798f40e0a  $RUNNER_TEMP/supabase.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/supabase.tar.gz" -C "$RUNNER_TEMP/s33d-cli-bin" supabase
+          npm install --prefix "$RUNNER_TEMP/s33d-service-sdk" --no-audit --no-fund --save-exact @supabase/supabase-js@2.81.0
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Real loopback Auth Storage and unchanged media service acceptance
+        env:
+          S33D_TEST_CLI: ${{ runner.temp }}/s33d-cli-bin/supabase
+        run: timeout --signal=TERM --kill-after=45s 22m node scripts/audit-tests/http/local-stack.mjs
+      - name: Always remove only this job's disposable services
+        if: always()
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/s33d-http-state.json" ]; then
+            node scripts/audit-tests/http/local-stack.mjs --cleanup
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grove-local-service-receipt
+          path: output/grove-http/*.json
+          if-no-files-found: ignore
