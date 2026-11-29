@@ -3,9 +3,11 @@ import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {transformSync} from 'esbuild';
 import {sha} from './local-stack.mjs';
-import {ok,media,photo} from './grove.mjs';
+import {ok,media,photo,account} from './grove.mjs';
 import {browserAcceptance} from './browser.mjs';
 export async function runFounding(c){
+ const code=transformSync(readFileSync('src/lib/life-groves/foundingAuthReturn.ts','utf8'),{loader:'ts',format:'esm'}).code;
+ const {foundingEmailReturn}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
  const bytes=readFileSync('supabase/migrations/20261121152000_founding_grove_entitlements.sql');await c.db.unsafe(bytes.toString());c.receipt.foundingMigrationSHA256=sha(bytes);await c.db.unsafe("NOTIFY pgrst,'reload schema'");
  const backer=c.users.other,member=c.users.member;let token,entitlement;const oldGrove=c.fixture.grove;
  await c.check('Local maintainer issuance; anonymous and wrong-account activation denied',async()=>{
@@ -16,8 +18,6 @@ export async function runFounding(c){
  });
  if(!token)throw new Error('Local fictional invitation issuance failed');
  await c.check('Existing email-return helper preserves activation and signup invitation',async()=>{
-  const code=transformSync(readFileSync('src/lib/life-groves/foundingAuthReturn.ts','utf8'),{loader:'ts',format:'esm'}).code;
-  const {foundingEmailReturn}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
   const path='/founding-grove/activate/'+token;const u=new URL(foundingEmailReturn('http://127.0.0.1:4355',path,'fictional-signup'));assert.equal(u.searchParams.get('returnTo'),path);assert.equal(u.searchParams.get('invite'),'fictional-signup');
  });
  // Clock changes only this fictional invitation, not server time or product code.
@@ -34,6 +34,15 @@ export async function runFounding(c){
   const again=ok(await backer.client.rpc('activate_founding_grove',{p_token:token}));assert.deepEqual(again,entitlement);
   assert.equal((await c.db`SELECT id FROM life_groves WHERE id=${oldGrove}`).length,1);
   assert((await member.client.rpc('activate_founding_grove',{p_token:token})).error);
+ });
+
+ await c.check('New backer confirms local email retaining exact activation return then activates',async()=>{
+  const email=`new-backer-${randomUUID()}@example.invalid`;
+  const newToken=ok(await c.admin.rpc('issue_founding_grove_invitation',{p_backer_reference:'fictional-new-backer',p_email:email,p_expires_at:'2027-12-31T00:00:00Z'}));c.secrets.add(newToken);
+  const redirect=foundingEmailReturn('http://127.0.0.1:4355','/founding-grove/activate/'+newToken,'fictional-account-invite');
+  const user=await account(c,'new-backer',{email,redirect});
+  await c.db`UPDATE founding_grove_invitations SET not_before=now()-interval '1 day' WHERE backer_reference='fictional-new-backer'`;
+  const first=ok(await user.client.rpc('activate_founding_grove',{p_token:newToken}));const again=ok(await user.client.rpc('activate_founding_grove',{p_token:newToken}));assert.deepEqual(first,again);assert.equal(first.user_id,user.id);
  });
  const grove=entitlement.life_grove_id,only=randomUUID(),hidden=randomUUID(),family=randomUUID();
  await c.db`INSERT INTO life_grove_members(life_grove_id,user_id) VALUES(${grove},${member.id})`;
