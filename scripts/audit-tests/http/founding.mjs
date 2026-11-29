@@ -9,7 +9,8 @@ export async function runFounding(c){
  const code=transformSync(readFileSync('src/lib/life-groves/foundingAuthReturn.ts','utf8'),{loader:'ts',format:'esm'}).code;
  const {foundingEmailReturn}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
  const bytes=readFileSync('supabase/migrations/20261121152000_founding_grove_entitlements.sql');await c.db.unsafe(bytes.toString());c.receipt.foundingMigrationSHA256=sha(bytes);await c.db.unsafe("NOTIFY pgrst,'reload schema'");
- const backer=c.users.other,member=c.users.member;let token,entitlement;const oldGrove=c.fixture.grove;
+ const backer=c.users.other,member=c.users.member;
+ const renewed=ok(await c.client().auth.signInWithPassword({email:backer.email,password:backer.password})).session;assert(renewed);c.secrets.add(renewed.access_token);backer.token=renewed.access_token;backer.client=c.client(backer.token);let token,entitlement;const oldGrove=c.fixture.grove;
  await c.check('Local maintainer issuance; anonymous and wrong-account activation denied',async()=>{
   token=ok(await c.admin.rpc('issue_founding_grove_invitation',{p_backer_reference:'fictional-backer',p_email:backer.email,p_expires_at:'2027-12-31T00:00:00Z'}));c.secrets.add(token);
   assert((await c.client().rpc('activate_founding_grove',{p_token:token})).error);
