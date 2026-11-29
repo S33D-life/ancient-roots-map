@@ -19,7 +19,7 @@ const localProxies=[];
 const relaySockets=new Set();
 export const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function redact(value){let s=String(value);for(const secret of secrets)if(secret)s=s.split(secret).join('[redacted]');return s.replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g,'[jwt]').replace(/postgres(?:ql)?:\/\/[^\s]+/g,'[local-db]').replace(/[a-f0-9]{40,128}/gi,'[token-or-hash]').slice(-5000);}
-function command(bin,args,{cwd=repo,quiet=false}={}){const r=spawnSync(bin,args,{cwd,encoding:'utf8',env:{...runnerEnv,DO_NOT_TRACK:'1'},maxBuffer:12*1024*1024});if(r.status!==0)throw new Error(`Local command ${args[0]} failed: ${redact(r.stderr||r.stdout)}`);if(!quiet&&r.stderr)process.stdout.write(redact(r.stderr));return r.stdout;}
+function command(bin,args,{cwd=repo,quiet=false}={}){const r=spawnSync(bin,args,{cwd,encoding:'utf8',env:{...runnerEnv,DO_NOT_TRACK:'1',SUPABASE_INTERNAL_IMAGE_REGISTRY:'docker.io'},maxBuffer:12*1024*1024});if(r.status!==0)throw new Error(`Local command ${args[0]} failed: ${redact(r.stderr||r.stdout)}`);if(!quiet&&r.stderr)process.stdout.write(redact(r.stderr));return r.stdout;}
 const docker=(args)=>command('docker',args,{quiet:true});
 export function localURL(value){const u=new URL(value);assert(['127.0.0.1','localhost','[::1]'].includes(u.hostname),'Non-loopback URL rejected');assert(['http:','postgres:','postgresql:'].includes(u.protocol),'Unexpected URL scheme');return u;}
 export async function waitFor(fn,label,attempts=50){for(let i=0;i<attempts;i++){const value=await fn();if(value)return value;await new Promise(r=>setTimeout(r,200));}throw new Error(`Timed out: ${label}`);}
@@ -36,7 +36,7 @@ export async function cleanup(){
  // Only this unique job-owned network and its containers may be removed.
  const inspect=spawnSync('docker',['network','inspect',state.network],{encoding:'utf8'});
  if(inspect.status===0){const net=JSON.parse(inspect.stdout)[0];for(const id of Object.keys(net.Containers||{}))docker(['rm','-f',id]);}
- spawnSync(state.cli,['stop','--project-id',state.project,'--no-backup'],{cwd:state.work,encoding:'utf8',env:{...runnerEnv,DO_NOT_TRACK:'1'}});
+ spawnSync(state.cli,['stop','--project-id',state.project,'--no-backup'],{cwd:state.work,encoding:'utf8',env:{...runnerEnv,DO_NOT_TRACK:'1',SUPABASE_INTERNAL_IMAGE_REGISTRY:'docker.io'}});
  const volumes=docker(['volume','ls','--format','{{.Name}}']).trim().split('\n').filter(x=>x.endsWith('_'+state.project));
  for(const v of volumes)docker(['volume','rm',v]);
  if(inspect.status===0)docker(['network','rm',state.network]);
@@ -117,12 +117,12 @@ import_map = "./functions/import_map.json"
  writeFileSync(join(work,'supabase/functions/import_map.json'),JSON.stringify({imports:{'https://esm.sh/@supabase/supabase-js@2.81.0':'./sdk.js'}}));
  // Docker internal bridges intentionally omit published-port NAT. Host-only TCP
  // relays reach container IPs on that isolated bridge; they do not add egress.
- const startup=spawn(cli,['start','--network-id',network,'-x','studio,realtime,imgproxy,logflare,vector,supavisor,edge-runtime'],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
+ const startup=spawn(cli,['start','--network-id',network,'-x','studio,realtime,imgproxy,logflare,vector,supavisor,edge-runtime'],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1',SUPABASE_INTERNAL_IMAGE_REGISTRY:'docker.io'},stdio:['ignore','pipe','pipe']});
  let startupOutput='';startup.stdout.on('data',b=>{startupOutput=(startupOutput+b).slice(-16000);});startup.stderr.on('data',b=>{startupOutput=(startupOutput+b).slice(-16000);});
  writeFileSync(statePath,JSON.stringify({project,network,work,cli,startupPID:startup.pid}));
  const startupDeadline=setTimeout(()=>startup.kill('SIGTERM'),180000);
  const completion=new Promise(resolve=>startup.once('close',code=>{clearTimeout(startupDeadline);resolve(code);}));
- for(const [port,container,targetPort]of [[54322,'db',5432],[54321,'kong',8000],[54324,'inbucket',9000]]){
+ for(const [port,container,targetPort]of [[54322,'db',5432],[54321,'kong',8000],[54324,'inbucket',8025]]){
   const server=createServer(socket=>{relaySockets.add(socket);socket.on('close',()=>relaySockets.delete(socket));const result=spawnSync('docker',['inspect',`supabase_${container}_${project}`],{encoding:'utf8'});if(result.status!==0){socket.destroy();return;}const ip=JSON.parse(result.stdout)[0].NetworkSettings.Networks[network]?.IPAddress;if(!ip){socket.destroy();return;}const remote=connect({host:ip,port:targetPort});remote.on('error',()=>socket.destroy());socket.on('error',()=>remote.destroy());socket.pipe(remote);remote.pipe(socket);});
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});localProxies.push(server);
  }
@@ -132,7 +132,7 @@ import_map = "./functions/import_map.json"
  console.log('Local service status acquired');
  const api=env.API_URL;localURL(api);localURL(env.DB_URL);
  const mail=env.INBUCKET_URL||'http://127.0.0.1:54324';localURL(mail);
- const edge=spawn(cli,['functions','serve','offering-media','--network-id',network,'--env-file',runtimeSettings],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
+ const edge=spawn(cli,['functions','serve','offering-media','--network-id',network,'--env-file',runtimeSettings],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1',SUPABASE_INTERNAL_IMAGE_REGISTRY:'docker.io'},stdio:['ignore','pipe','pipe']});
  console.log('Starting unchanged local media runtime');
  let edgeLog='';edge.stdout.on('data',b=>{edgeLog=redact(edgeLog+b);});edge.stderr.on('data',b=>{edgeLog=redact(edgeLog+b);});
  writeFileSync(statePath,JSON.stringify({project,network,work,cli,edgePID:edge.pid}));
@@ -149,7 +149,7 @@ import_map = "./functions/import_map.json"
  ctx.check=async(name,fn)=>{try{await fn();results.push({name,status:'PASS'});console.log('PASS '+name);}catch(e){results.push({name,status:'FAIL',error:redact(e.message),code:e.code});console.error('FAIL '+name+': '+redact(e.message));}};
  console.log('Local-only service containment verified');
  // Readiness is a real endpoint response; JWT validation is not disabled.
- await waitFor(async()=>{try{return (await safeFetch(api+'/functions/v1/offering-media',{method:'POST',headers:{apikey:env.ANON_KEY,Authorization:`Bearer ${env.ANON_KEY}`,'Content-Type':'application/json'},body:'{}'})).status===400;}catch{return false;}},'actual media runtime',100);
+ try{await waitFor(async()=>{try{return (await safeFetch(api+'/functions/v1/offering-media',{method:'POST',headers:{apikey:env.ANON_KEY,Authorization:`Bearer ${env.ANON_KEY}`,'Content-Type':'application/json'},body:'{}'})).status===400;}catch{return false;}},'actual media runtime',100);}catch(error){throw new Error(error.message+': '+edgeLog);}
  const edgeContainer=JSON.parse(docker(['inspect',`supabase_edge_runtime_${project}`]))[0];assert.deepEqual(Object.keys(edgeContainer.NetworkSettings.Networks),[network]);
  const edgeImage=JSON.parse(docker(['image','inspect',edgeContainer.Image]))[0];images.push({image:edgeContainer.Config.Image,digests:edgeImage.RepoDigests||[],id:edgeContainer.Image});
  ctx.receipt={dependencyPreparationImage:denoImage,bootstrapSHA256:sha(readFileSync(bootstrap)),cli:'2.81.3',sdk:'2.81.0 offline bundle',internalNetwork:true,loopbackPorts:true,images,mediaSourceHash:sha(readFileSync('supabase/functions/offering-media/index.ts')),sdkHash:sha(bundle.outputFiles[0].contents)};
