@@ -62,6 +62,8 @@ jobs:
           curl --fail --location --retry 3 https://github.com/supabase/cli/releases/download/v2.81.3/supabase_linux_amd64.tar.gz --output "$RUNNER_TEMP/supabase.tar.gz"
           echo "2938de97c4ee1d15de4affe9bfdac3dd665bc57d264f69101482133798f40e0a  $RUNNER_TEMP/supabase.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/supabase.tar.gz" -C "$RUNNER_TEMP/s33d-cli-bin" supabase
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/supabase/cli/v2.81.3/internal/functions/serve/templates/main.ts --output "$RUNNER_TEMP/s33d-cli-bootstrap.ts"
+          echo "2dcc49db95b0cf05b1c3415dea328c20c6a80b3df1f6c49e4ed9a847134ba6ba  $RUNNER_TEMP/s33d-cli-bootstrap.ts" | sha256sum --check
           npm install --prefix "$RUNNER_TEMP/s33d-service-sdk" --no-audit --no-fund --save-exact @supabase/supabase-js@2.81.0
       - run: npx playwright install --with-deps chromium webkit
       - name: Real loopback Auth Storage and unchanged media service acceptance
