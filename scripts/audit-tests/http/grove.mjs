@@ -22,13 +22,14 @@ export async function mailLink(c,email,kind='signup'){
   }return false;
  },'local confirmation/recovery email',100);
 }
-export async function account(c,label){
- const email=`${label}-${randomUUID()}@example.invalid`,password='Fixture!'+randomBytes(20).toString('hex');c.secrets.add(password);
- const auth=c.client();const signed=ok(await auth.auth.signUp({email,password,options:{emailRedirectTo:'http://127.0.0.1:4355/return?invitation=fictional'}}));
+export async function account(c,label,options={}){
+ const email=options.email||`${label}-${randomUUID()}@example.invalid`,password='Fixture!'+randomBytes(20).toString('hex');c.secrets.add(password);
+ const redirect=options.redirect||'http://127.0.0.1:4355/return?invitation=fictional';
+ const auth=c.client();const signed=ok(await auth.auth.signUp({email,password,options:{emailRedirectTo:redirect}}));
  assert(signed.user);assert.equal(signed.session,null,'Unconfirmed signup acquired session');
  assert((await auth.auth.signInWithPassword({email,password})).error,'Unconfirmed login was accepted');
  const link=await mailLink(c,email);const response=await c.safeFetch(link,{redirect:'manual'});assert([302,303].includes(response.status));
- const destination=new URL(response.headers.get('location'));assert.equal(destination.origin,'http://127.0.0.1:4355');assert.equal(destination.searchParams.get('invitation'),'fictional');
+ const destination=new URL(response.headers.get('location'));assert.equal(destination.origin,'http://127.0.0.1:4355');assert.equal(destination.pathname,new URL(redirect).pathname);assert.equal(destination.search,new URL(redirect).search);
  const session=ok(await auth.auth.signInWithPassword({email,password})).session;assert(session);c.secrets.add(session.access_token);c.secrets.add(session.refresh_token);
  const user={id:signed.user.id,email,password,token:session.access_token,session,auth,client:c.client(session.access_token)};
  await c.db`INSERT INTO profiles(id,full_name) VALUES(${user.id},${'Fictional '+label})`;
