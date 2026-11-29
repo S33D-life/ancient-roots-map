@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {transformSync} from 'esbuild';
-import {sha} from './local-stack.mjs';
+import {sha} from './support.mjs';
 import {ok,media,photo,account} from './grove.mjs';
 import {browserAcceptance} from './browser.mjs';
 export async function runFounding(c){
