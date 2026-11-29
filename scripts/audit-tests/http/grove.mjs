@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {randomUUID,randomBytes} from 'node:crypto';
+import {browserAcceptance} from './browser.mjs';
 import {sha,waitFor,localURL} from './local-stack.mjs';
 export const photo=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=','base64');
 export function ok(result){assert.ifError(result.error);return result.data;}
-export async function mailLink(c,email){
+export async function mailLink(c,email,kind='signup'){
  const local=email.split('@')[0];
  return waitFor(async()=>{
   for(const list of ['/api/v1/mailbox/'+local,'/api/v1/messages']){
@@ -16,7 +17,7 @@ export async function mailLink(c,email){
     const full=await(await c.safeFetch(c.mail+path)).json();
     const body=full.body?.html||full.HTML||full.Text||full.body?.text||'';
     const href=body.match(/href=["']([^"']+)/)?.[1]?.replaceAll('&amp;','&');
-    if(href){localURL(href);c.secrets.add(href);return href;}
+    if(href && new URL(href).searchParams.get('type')===kind){localURL(href);c.secrets.add(href);return href;}
    }
   }return false;
  },'local confirmation/recovery email',100);
@@ -44,10 +45,10 @@ export async function runGrove(c){
  c.users={};
  await c.check('Real Auth confirmation and unconfirmed denial',async()=>{for(const label of ['owner','author','member','steward','removed','other'])c.users[label]=await account(c,label);});
  if(Object.keys(c.users).length!==6)throw new Error('Real Auth prerequisites failed; dependent tests not represented as passed');
- const {owner,author,member,steward,removed,other}=c.users;
+ const {owner,author,member,steward,removed,other}=c.users;c.photo=photo;
  await c.check('Real email recovery invalidates old password',async()=>{
   ok(await other.auth.auth.resetPasswordForEmail(other.email,{redirectTo:'http://127.0.0.1:4355/recovery'}));
-  const link=await mailLink(c,other.email);const r=await c.safeFetch(link,{redirect:'manual'});const u=new URL(r.headers.get('location'));assert.equal(u.origin,'http://127.0.0.1:4355');
+  const link=await mailLink(c,other.email,'recovery');const r=await c.safeFetch(link,{redirect:'manual'});const u=new URL(r.headers.get('location'));assert.equal(u.origin,'http://127.0.0.1:4355');
   const params=new URLSearchParams(u.hash.slice(1));const access_token=params.get('access_token'),refresh_token=params.get('refresh_token');assert(access_token&&refresh_token);c.secrets.add(access_token);c.secrets.add(refresh_token);
   const recovery=c.client();ok(await recovery.auth.setSession({access_token,refresh_token}));const password='Recovered!'+randomBytes(20).toString('hex');c.secrets.add(password);ok(await recovery.auth.updateUser({password}));
   assert((await c.client().auth.signInWithPassword({email:other.email,password:other.password})).error);ok(await c.client().auth.signInWithPassword({email:other.email,password}));other.password=password;
@@ -101,4 +102,5 @@ export async function runGrove(c){
   const browserClient=c.client();ok(await browserClient.auth.signInWithPassword({email:author.email,password:author.password}));assert(ok(await browserClient.from('life_grove_offerings').select('id').eq('id',only)).length===1);
   ok(await browserClient.auth.signOut());ok(await browserClient.auth.signInWithPassword({email:member.email,password:member.password}));assert.equal(ok(await browserClient.from('life_grove_offerings').select('id').eq('id',only)).length,0);ok(await browserClient.auth.signOut());assert.equal(ok(await browserClient.from('life_grove_offerings').select('id').eq('life_grove_id',grove)).length,0);
  });
+ await browserAcceptance(c,{grove,only,author,member});
 }

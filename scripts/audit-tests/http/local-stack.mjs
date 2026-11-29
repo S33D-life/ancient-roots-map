@@ -1,11 +1,12 @@
 /** CI-only real local services. Never links a project or accepts production credentials. */
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
-import {createHash,randomUUID} from 'node:crypto';
+import {createHash} from 'node:crypto';
 import {cpSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import postgres from 'postgres';
+import {connect} from 'node:net';
 import {build} from 'esbuild';
 import {createClient} from '@supabase/supabase-js';
 
@@ -36,7 +37,8 @@ export async function cleanup(){
  assert.equal(spawnSync('docker',['network','inspect',state.network],{stdio:'ignore'}).status!==0,true,'Owned network remains');
  assert.equal(docker(['ps','-aq','--filter',`name=_${state.project}$`]).trim(),'','Owned containers remain');
  assert.equal(docker(['volume','ls','--format','{{.Name}}']).trim().split('\n').filter(x=>x.endsWith('_'+state.project)).length,0,'Owned volumes remain');
- const result={started:true,closed:true,ownedContainersRemoved:true,ownedVolumesRemoved:true,networkRemoved:true};
+ for(const port of [54321,54322,54324,4355]){const listening=await new Promise(resolve=>{const s=connect({host:'127.0.0.1',port});s.once('connect',()=>{s.destroy();resolve(true);});s.once('error',()=>resolve(false));s.setTimeout(1000,()=>{s.destroy();resolve(false);});});assert(!listening,`Owned listener ${port} remains`);}
+ const result={started:true,closed:true,listenersClosed:true,ownedContainersRemoved:true,ownedVolumesRemoved:true,networkRemoved:true};
  mkdirSync(reportDir,{recursive:true});writeFileSync(join(reportDir,'cleanup.json'),JSON.stringify(result,null,2)+'\n');return result;
 }
 

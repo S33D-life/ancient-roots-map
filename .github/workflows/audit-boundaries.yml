@@ -63,6 +63,7 @@ jobs:
           echo "2938de97c4ee1d15de4affe9bfdac3dd665bc57d264f69101482133798f40e0a  $RUNNER_TEMP/supabase.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/supabase.tar.gz" -C "$RUNNER_TEMP/s33d-cli-bin" supabase
           npm install --prefix "$RUNNER_TEMP/s33d-service-sdk" --no-audit --no-fund --save-exact @supabase/supabase-js@2.81.0
+      - run: npx playwright install --with-deps chromium webkit
       - name: Real loopback Auth Storage and unchanged media service acceptance
         env:
           S33D_TEST_CLI: ${{ runner.temp }}/s33d-cli-bin/supabase
