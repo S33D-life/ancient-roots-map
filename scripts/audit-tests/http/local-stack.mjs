@@ -16,6 +16,7 @@ const reportDir=resolve('output/grove-http');
 const statePath=join(runnerEnv.RUNNER_TEMP||'/nonexistent','s33d-http-state.json');
 const secrets=new Set();
 const localProxies=[];
+const relaySockets=new Set();
 export const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function redact(value){let s=String(value);for(const secret of secrets)if(secret)s=s.split(secret).join('[redacted]');return s.replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g,'[jwt]').replace(/postgres(?:ql)?:\/\/[^\s]+/g,'[local-db]').replace(/[a-f0-9]{40,128}/gi,'[token-or-hash]').slice(-5000);}
 function command(bin,args,{cwd=repo,quiet=false}={}){const r=spawnSync(bin,args,{cwd,encoding:'utf8',env:{...runnerEnv,DO_NOT_TRACK:'1'},maxBuffer:12*1024*1024});if(r.status!==0)throw new Error(`Local command ${args[0]} failed: ${redact(r.stderr||r.stdout)}`);if(!quiet&&r.stderr)process.stdout.write(redact(r.stderr));return r.stdout;}
@@ -24,11 +25,13 @@ export function localURL(value){const u=new URL(value);assert(['127.0.0.1','loca
 export async function waitFor(fn,label,attempts=50){for(let i=0;i<attempts;i++){const value=await fn();if(value)return value;await new Promise(r=>setTimeout(r,200));}throw new Error(`Timed out: ${label}`);}
 
 export async function cleanup(){
+ for(const socket of relaySockets)socket.destroy();relaySockets.clear();
  for(const server of localProxies)await new Promise(resolve=>server.close(resolve));localProxies.length=0;
  if(!existsSync(statePath))return {started:false,closed:true};
  const state=JSON.parse(readFileSync(statePath,'utf8'));
  assert(/^s33d-http-\d+-\d+$/.test(state.project),'Unexpected cleanup project');
  assert(state.work.startsWith(runnerEnv.RUNNER_TEMP+'/'),'Unexpected cleanup directory');
+ if(state.startupPID){try{process.kill(state.startupPID,'SIGTERM');}catch{}}
  if(state.edgePID){try{process.kill(state.edgePID,'SIGTERM');}catch{/* already closed */}}
  // Only this unique job-owned network and its containers may be removed.
  const inspect=spawnSync('docker',['network','inspect',state.network],{encoding:'utf8'});
@@ -109,17 +112,21 @@ import_map = "./functions/import_map.json"
  // relays reach container IPs on that isolated bridge; they do not add egress.
  const startup=spawn(cli,['start','--network-id',network,'-x','studio,realtime,imgproxy,logflare,vector,supavisor'],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
  let startupOutput='';startup.stdout.on('data',b=>{startupOutput=(startupOutput+b).slice(-16000);});startup.stderr.on('data',b=>{startupOutput=(startupOutput+b).slice(-16000);});
- const completion=new Promise(resolve=>startup.once('close',code=>resolve(code)));
+ writeFileSync(statePath,JSON.stringify({project,network,work,cli,startupPID:startup.pid}));
+ const startupDeadline=setTimeout(()=>startup.kill('SIGTERM'),180000);
+ const completion=new Promise(resolve=>startup.once('close',code=>{clearTimeout(startupDeadline);resolve(code);}));
  for(const [port,container,targetPort]of [[54322,'db',5432],[54321,'kong',8000],[54324,'inbucket',9000]]){
-  const server=createServer(socket=>{const result=spawnSync('docker',['inspect',`supabase_${container}_${project}`],{encoding:'utf8'});if(result.status!==0){socket.destroy();return;}const ip=JSON.parse(result.stdout)[0].NetworkSettings.Networks[network]?.IPAddress;if(!ip){socket.destroy();return;}const remote=connect({host:ip,port:targetPort});remote.on('error',()=>socket.destroy());socket.on('error',()=>remote.destroy());socket.pipe(remote);remote.pipe(socket);});
+  const server=createServer(socket=>{relaySockets.add(socket);socket.on('close',()=>relaySockets.delete(socket));const result=spawnSync('docker',['inspect',`supabase_${container}_${project}`],{encoding:'utf8'});if(result.status!==0){socket.destroy();return;}const ip=JSON.parse(result.stdout)[0].NetworkSettings.Networks[network]?.IPAddress;if(!ip){socket.destroy();return;}const remote=connect({host:ip,port:targetPort});remote.on('error',()=>socket.destroy());socket.on('error',()=>remote.destroy());socket.pipe(remote);remote.pipe(socket);});
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});localProxies.push(server);
  }
- const startupCode=await completion;if(startupCode!==0)throw new Error('Local CLI startup failed: '+redact(startupOutput));
+ const startupCode=await completion;console.log('Local CLI startup completed: '+startupCode);if(startupCode!==0)throw new Error('Local CLI startup failed: '+redact(startupOutput));
  const env=JSON.parse(command(cli,['status','-o','json'],{cwd:work,quiet:true}));
  for(const [key,value]of Object.entries(env))if(/key|secret|url/i.test(key)&&typeof value==='string'){secrets.add(value);if(/key|secret/i.test(key))console.log(`::add-mask::${value}`);}
+ console.log('Local service status acquired');
  const api=env.API_URL;localURL(api);localURL(env.DB_URL);
  const mail=env.INBUCKET_URL||'http://127.0.0.1:54324';localURL(mail);
  const edge=spawn(cli,['functions','serve','offering-media'],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
+ console.log('Starting unchanged local media runtime');
  let edgeLog='';edge.stdout.on('data',b=>{edgeLog=redact(edgeLog+b);});edge.stderr.on('data',b=>{edgeLog=redact(edgeLog+b);});
  writeFileSync(statePath,JSON.stringify({project,network,work,cli,edgePID:edge.pid}));
  const net=JSON.parse(docker(['network','inspect',network]))[0];assert(net.Internal,'Container egress is not isolated');
@@ -133,6 +140,7 @@ import_map = "./functions/import_map.json"
  const db=postgres(env.DB_URL,{max:4});
  const results=[];const ctx={api,mail,env,db,client,admin,safeFetch,secrets,results,work,network,requests,blocked,edge,edgeLog:()=>edgeLog};
  ctx.check=async(name,fn)=>{try{await fn();results.push({name,status:'PASS'});console.log('PASS '+name);}catch(e){results.push({name,status:'FAIL',error:redact(e.message),code:e.code});console.error('FAIL '+name+': '+redact(e.message));}};
+ console.log('Local-only service containment verified');
  // Readiness is a real endpoint response; JWT validation is not disabled.
  await waitFor(async()=>{try{return (await safeFetch(api+'/functions/v1/offering-media',{method:'POST',headers:{apikey:env.ANON_KEY,Authorization:`Bearer ${env.ANON_KEY}`,'Content-Type':'application/json'},body:'{}'})).status===400;}catch{return false;}},'actual media runtime',100);
  ctx.receipt={cli:'2.81.3',sdk:'2.81.0 offline bundle',internalNetwork:true,loopbackPorts:true,images,mediaSourceHash:sha(readFileSync('supabase/functions/offering-media/index.ts')),sdkHash:sha(bundle.outputFiles[0].contents)};
