@@ -9,6 +9,8 @@ import {selectedEdition} from '../../public/council/published-selector.js';
 describe('Circle 243 private Council-only release preparation',()=>{
  it('retains the ten selected companions, exact inquiry and no Fire',()=>{
   expect(catalogue.companions.map(c=>c.label)).toEqual(["Milton's Mulberry",'Yew','Rosemary','Acorn','Dawn Redwood','Winter Jasmine','Medlar','Candlesnuff Fungus','Paradise Lost','Robin']);
+  expect(catalogue.companions[1].reverse.readableText).toContain('The red flesh of the aril is not toxic, but the seed inside it is poisonous');
+  expect(catalogue.companions[1].reverse.readableText).not.toContain('including the red arils, whose seeds are toxic');
   expect(catalogue.question).toBe('What light have we been given to pass on?');expect(catalogue.fire).toBeNull();expect(catalogue.week).toEqual({start:'2026-11-30',end:'2026-12-06'});
  });
  it('keeps clearance pending and denies public-host catalogue admission',()=>{

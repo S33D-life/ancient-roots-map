@@ -19,3 +19,7 @@ Native review remains a separate gate: physical iPhone Safari and VoiceOver; cur
 Do not publish current main. After exact artwork/public-use clearance and completed acceptance, review the exact Council-only release SHA and separately authorise Lovable's existing project to sync that branch. Reconfirm source/artifact identity before a separate frontend publication GO; do not change DNS, audience, backend or permissions. Keep main and the frozen Canopy/species candidates unchanged.
 
 If a frontend restore is needed, prepare a reviewed selector-only source restore to242 on this privacy-corrected release lineage, retaining approved243 assets/history. Rebuild/test, then obtain a separate frontend publication GO. Do not History Revert, restore disclosure-bearing scripts, roll back backend privacy restrictions, delete historical assets or re-publish accumulated main changes accidentally.
+
+## RC1.1 · narrow Yew correction
+
+Only the Yew reverse CARE strip changes. Master SHA256 `1102e32cc789284f3a7a9e0a8828348bbec394042b513bb88d7137bc7b172166`,8866564bytes,3072×2048; decoded pixel difference confined to609,1271–2615,1346. Derivative SHA256 `63940dfc9d278a961e35d1dca1d338f1b31c6a618eafe38f4a34c3db5082662d`; transcript SHA256 `5e2fb338d8bdecb6091aded96da9dab918ec7e2c5b7f310e67d5fba55dc9e168`. The red aril flesh is distinguished from the poisonous seed, needles and bark. The other19 image bytes remain unchanged. Rosemary review label and Jasmine fallback retained; future Jasmine correction is RC1.2. Rights/publication flags remain pending.
