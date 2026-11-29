@@ -104,13 +104,20 @@ import_map = "./functions/import_map.json"
  writeFileSync(join(work,'supabase/config.toml'),config);
  for(const kind of ['confirmation','recovery'])writeFileSync(join(work,`supabase/${kind}.html`),'<a href="{{ .ConfirmationURL }}">Continue</a><p>S33D-TOKEN {{ .TokenHash }}</p><p>S33D-RETURN {{ .RedirectTo }}</p>');
  cpSync('supabase/functions/offering-media',join(work,'supabase/functions/offering-media'),{recursive:true});
+ const denoImage='denoland/deno@sha256:3bf75873714baa410dcf7fabaf76d806d20f0ac8a7579df11577b4ed97416e34';
+ const bootstrap=join(runnerEnv.RUNNER_TEMP,'s33d-cli-bootstrap.ts');
+ assert.equal(sha(readFileSync(bootstrap)),'2dcc49db95b0cf05b1c3415dea328c20c6a80b3df1f6c49e4ed9a847134ba6ba');
+ const cache=join(work,'supabase/functions/offering-media/.deno-cache');mkdirSync(cache,{recursive:true});
+ // Dependency-only preparation, before issuing any local account/session keys.
+ command('docker',['run','--rm','--user','0','-e','DENO_DIR=/cache','-v',cache+':/cache','-v',bootstrap+':/bootstrap.ts:ro',denoImage,'cache','/bootstrap.ts'],{quiet:true});
+ const runtimeSettings=join(work,'runtime-settings.txt');writeFileSync(runtimeSettings,'DENO_DIR='+cache+'\n');
  const sdk=join(runnerEnv.RUNNER_TEMP,'s33d-service-sdk/node_modules/@supabase/supabase-js/dist/module/index.js');
  const bundle=await build({stdin:{contents:`export {createClient} from ${JSON.stringify(sdk)}`,resolveDir:repo,loader:'js'},bundle:true,write:false,format:'esm',platform:'browser',conditions:['browser'],target:'es2022'});
  writeFileSync(join(work,'supabase/functions/sdk.js'),bundle.outputFiles[0].contents);
  writeFileSync(join(work,'supabase/functions/import_map.json'),JSON.stringify({imports:{'https://esm.sh/@supabase/supabase-js@2.81.0':'./sdk.js'}}));
  // Docker internal bridges intentionally omit published-port NAT. Host-only TCP
  // relays reach container IPs on that isolated bridge; they do not add egress.
- const startup=spawn(cli,['start','--network-id',network,'-x','studio,realtime,imgproxy,logflare,vector,supavisor'],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
+ const startup=spawn(cli,['start','--network-id',network,'-x','studio,realtime,imgproxy,logflare,vector,supavisor,edge-runtime'],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
  let startupOutput='';startup.stdout.on('data',b=>{startupOutput=(startupOutput+b).slice(-16000);});startup.stderr.on('data',b=>{startupOutput=(startupOutput+b).slice(-16000);});
  writeFileSync(statePath,JSON.stringify({project,network,work,cli,startupPID:startup.pid}));
  const startupDeadline=setTimeout(()=>startup.kill('SIGTERM'),180000);
@@ -125,7 +132,7 @@ import_map = "./functions/import_map.json"
  console.log('Local service status acquired');
  const api=env.API_URL;localURL(api);localURL(env.DB_URL);
  const mail=env.INBUCKET_URL||'http://127.0.0.1:54324';localURL(mail);
- const edge=spawn(cli,['functions','serve','offering-media'],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
+ const edge=spawn(cli,['functions','serve','offering-media','--network-id',network,'--env-file',runtimeSettings],{cwd:work,env:{...runnerEnv,DO_NOT_TRACK:'1'},stdio:['ignore','pipe','pipe']});
  console.log('Starting unchanged local media runtime');
  let edgeLog='';edge.stdout.on('data',b=>{edgeLog=redact(edgeLog+b);});edge.stderr.on('data',b=>{edgeLog=redact(edgeLog+b);});
  writeFileSync(statePath,JSON.stringify({project,network,work,cli,edgePID:edge.pid}));
@@ -143,7 +150,9 @@ import_map = "./functions/import_map.json"
  console.log('Local-only service containment verified');
  // Readiness is a real endpoint response; JWT validation is not disabled.
  await waitFor(async()=>{try{return (await safeFetch(api+'/functions/v1/offering-media',{method:'POST',headers:{apikey:env.ANON_KEY,Authorization:`Bearer ${env.ANON_KEY}`,'Content-Type':'application/json'},body:'{}'})).status===400;}catch{return false;}},'actual media runtime',100);
- ctx.receipt={cli:'2.81.3',sdk:'2.81.0 offline bundle',internalNetwork:true,loopbackPorts:true,images,mediaSourceHash:sha(readFileSync('supabase/functions/offering-media/index.ts')),sdkHash:sha(bundle.outputFiles[0].contents)};
+ const edgeContainer=JSON.parse(docker(['inspect',`supabase_edge_runtime_${project}`]))[0];assert.deepEqual(Object.keys(edgeContainer.NetworkSettings.Networks),[network]);
+ const edgeImage=JSON.parse(docker(['image','inspect',edgeContainer.Image]))[0];images.push({image:edgeContainer.Config.Image,digests:edgeImage.RepoDigests||[],id:edgeContainer.Image});
+ ctx.receipt={dependencyPreparationImage:denoImage,bootstrapSHA256:sha(readFileSync(bootstrap)),cli:'2.81.3',sdk:'2.81.0 offline bundle',internalNetwork:true,loopbackPorts:true,images,mediaSourceHash:sha(readFileSync('supabase/functions/offering-media/index.ts')),sdkHash:sha(bundle.outputFiles[0].contents)};
  return ctx;
 }
 
