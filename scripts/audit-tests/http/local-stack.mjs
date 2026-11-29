@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import {env as runnerEnv} from 'node:process';
 import {spawn,spawnSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
 import {cpSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -14,15 +13,11 @@ import {createClient} from '@supabase/supabase-js';
 const repo=process.cwd();
 const reportDir=resolve('output/grove-http');
 const statePath=join(runnerEnv.RUNNER_TEMP||'/nonexistent','s33d-http-state.json');
-const secrets=new Set();
+import {secrets,sha,redact,localURL,waitFor} from './support.mjs';
 const localProxies=[];
 const relaySockets=new Set();
-export const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
-export function redact(value){let s=String(value);for(const secret of secrets)if(secret)s=s.split(secret).join('[redacted]');return s.replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g,'[jwt]').replace(/postgres(?:ql)?:\/\/[^\s]+/g,'[local-db]').replace(/[a-f0-9]{40,128}/gi,'[token-or-hash]').slice(-5000);}
 function command(bin,args,{cwd=repo,quiet=false}={}){const r=spawnSync(bin,args,{cwd,encoding:'utf8',env:{...runnerEnv,DO_NOT_TRACK:'1',SUPABASE_INTERNAL_IMAGE_REGISTRY:'docker.io'},maxBuffer:12*1024*1024});if(r.status!==0)throw new Error(`Local command ${args[0]} failed: ${redact(r.stderr||r.stdout)}`);if(!quiet&&r.stderr)process.stdout.write(redact(r.stderr));return r.stdout;}
 const docker=(args)=>command('docker',args,{quiet:true});
-export function localURL(value){const u=new URL(value);assert(['127.0.0.1','localhost','[::1]'].includes(u.hostname),'Non-loopback URL rejected');assert(['http:','postgres:','postgresql:'].includes(u.protocol),'Unexpected URL scheme');return u;}
-export async function waitFor(fn,label,attempts=50){for(let i=0;i<attempts;i++){const value=await fn();if(value)return value;await new Promise(r=>setTimeout(r,200));}throw new Error(`Timed out: ${label}`);}
 
 export async function cleanup(){
  for(const socket of relaySockets)socket.destroy();relaySockets.clear();

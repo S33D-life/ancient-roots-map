@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {build} from 'esbuild';
 import {chromium,webkit} from 'playwright';
-import {sha} from './local-stack.mjs';
+import {sha} from './support.mjs';
 export async function browserAcceptance(c,{grove,only,author,member,archiveRows=null}){
  const sdk=join(process.env.RUNNER_TEMP,'s33d-service-sdk/node_modules/@supabase/supabase-js/dist/module/index.js');
  const bundle=await build({stdin:{contents:`import {createClient} from ${JSON.stringify(sdk)};

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {randomUUID,randomBytes} from 'node:crypto';
 import {browserAcceptance} from './browser.mjs';
-import {sha,waitFor,localURL} from './local-stack.mjs';
+import {sha,waitFor,localURL} from './support.mjs';
 export const photo=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=','base64');
 export function ok(result){assert.ifError(result.error);return result.data;}
 export async function mailLink(c,email,kind='signup'){
