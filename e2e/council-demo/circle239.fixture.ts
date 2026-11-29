@@ -15,7 +15,7 @@ test.beforeEach(async ({context,page}) => {
 
 for(const width of [320,390,1440]) test(`239 fronts: ten2D encounters, keyboard/Back/refresh and return at ${width}`,async ({page}) => {
   await page.setViewportSize({width,height:844}); await page.goto('/council-of-life');
-  await expect(page.getByRole('region',{name:'Current Circle'})).toContainText('Circle 242');
+  await expect(page.getByRole('region',{name:'Current Circle'})).toContainText('Circle 243');
   await expect(page.getByRole('region',{name:'Previous Circle 239'})).toContainText(manifest.question);
   await expect(page.getByRole('region',{name:'Previous Circle 238'})).toContainText('HISTORICAL');
   await page.getByRole('link',{name:'Revisit Circle 239 · meet its companions →'}).click();
@@ -78,12 +78,12 @@ test('239 original Tree: real frames, first touch, all ten encounters, hearth, S
   expect(errors).toEqual([]);
 });
 
-test('239 retains the full 234–242 Time Tree and correct current return',async ({page}) => {
+test('239 retains the full 234–243 Time Tree and correct current return',async ({page}) => {
   await page.goto('/council/239'); const selector=page.getByRole('combobox',{name:'Choose a Council Circle'});
   await expect(selector.locator('option')).toHaveText(['234 · HISTORICAL','235 · HISTORICAL','236 · HISTORICAL','237 · HISTORICAL','238 · HISTORICAL','239 · HISTORICAL','240 · HISTORICAL','241 · HISTORICAL','242 · PREVIOUS','243 · CURRENT / OPEN']);
   await page.getByRole('link',{name:'← Previous Circle',exact:true}).click();await expect(page).toHaveURL(/\/council\/238$/);
-  await page.getByRole('link',{name:'Return to current · 243',exact:true}).click();await expect(page).toHaveURL(/\/council\/circle-242\/index\.html$/);
-  await page.goBack();await expect(page).toHaveURL(/\/council\/238$/);await page.goForward();await expect(page).toHaveURL(/\/council\/circle-242\/index\.html$/);
+  await page.getByRole('link',{name:'Return to current · 243',exact:true}).click();await expect(page).toHaveURL(/\/council\/circle-243\/index\.html$/);
+  await page.goBack();await expect(page).toHaveURL(/\/council\/238$/);await page.goForward();await expect(page).toHaveURL(/\/council\/circle-243\/index\.html$/);
 });
 
 test('239 unavailable manifest fails closed without substituting235',async ({page}) => {
