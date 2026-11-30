@@ -15,6 +15,7 @@ describe('Circle 243 private Council-only release preparation',()=>{
  });
  it('admits only owner-cleared release assets on public hosts',()=>{
   expect(catalogue.publicationApproved).toBe(true);
+  expect(catalogue.companions.every(c=>!c.learningNote.includes('no publication clearance'))).toBe(true);
   expect(catalogue.companions.every(c=>c.rightsStatus==='OWNER_APPROVED_PUBLIC_COUNCIL_USE' && !c.reverse.privateReview)).toBe(true);
   expect(validateEdition(catalogue,{hostname:'www.s33d.life'})).toBe(catalogue);
   const held=structuredClone(catalogue);held.publicationApproved=false;held.status='PRIVATE_REVIEW';

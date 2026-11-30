@@ -73,7 +73,7 @@
         "privateReview": false
       },
       "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
-      "learningNote": "Private RC1 artwork review; no publication clearance."
+      "learningNote": ""
     },
     {
       "order": 3,
@@ -135,7 +135,7 @@
         "privateReview": false
       },
       "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
-      "learningNote": "Private RC1 artwork review; no publication clearance."
+      "learningNote": ""
     },
     {
       "order": 5,
@@ -165,7 +165,7 @@
         "privateReview": false
       },
       "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
-      "learningNote": "Private RC1 artwork review; no publication clearance."
+      "learningNote": ""
     },
     {
       "order": 6,
@@ -227,7 +227,7 @@
         "privateReview": false
       },
       "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
-      "learningNote": "Private RC1 artwork review; no publication clearance."
+      "learningNote": ""
     },
     {
       "order": 8,
@@ -256,7 +256,7 @@
         "privateReview": false
       },
       "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
-      "learningNote": "Private RC1 artwork review; no publication clearance."
+      "learningNote": ""
     },
     {
       "order": 9,
@@ -283,7 +283,7 @@
         "privateReview": false
       },
       "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
-      "learningNote": "Private RC1 artwork review; no publication clearance."
+      "learningNote": ""
     },
     {
       "order": 10,
@@ -312,7 +312,7 @@
         "privateReview": false
       },
       "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
-      "learningNote": "Private RC1 artwork review; no publication clearance."
+      "learningNote": ""
     }
   ]
 }
