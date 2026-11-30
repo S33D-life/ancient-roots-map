@@ -13,10 +13,13 @@ describe('Circle 243 private Council-only release preparation',()=>{
   expect(catalogue.companions[1].reverse.readableText).not.toContain('including the red arils, whose seeds are toxic');
   expect(catalogue.question).toBe('What light have we been given to pass on?');expect(catalogue.fire).toBeNull();expect(catalogue.week).toEqual({start:'2026-11-30',end:'2026-12-06'});
  });
- it('keeps clearance pending and denies public-host catalogue admission',()=>{
-  expect(catalogue.publicationApproved).toBe(false);expect(catalogue.companions.every(c=>c.rightsStatus==='PENDING_OWNER_CLEARANCE')).toBe(true);
-  expect(validateEdition(catalogue,{hostname:'127.0.0.1'})).toBe(catalogue);
-  for(const hostname of ['www.s33d.life','127.0.0.1.example','192.168.0.5'])expect(()=>validateEdition(catalogue,{hostname})).toThrow();
+ it('admits only owner-cleared release assets on public hosts',()=>{
+  expect(catalogue.publicationApproved).toBe(true);
+  expect(catalogue.companions.every(c=>c.rightsStatus==='OWNER_APPROVED_PUBLIC_COUNCIL_USE' && !c.reverse.privateReview)).toBe(true);
+  expect(validateEdition(catalogue,{hostname:'www.s33d.life'})).toBe(catalogue);
+  const held=structuredClone(catalogue);held.publicationApproved=false;held.status='PRIVATE_REVIEW';
+  expect(validateEdition(held,{hostname:'127.0.0.1'})).toBe(held);
+  for(const hostname of ['www.s33d.life','127.0.0.1.example','192.168.0.5'])expect(()=>validateEdition(held,{hostname})).toThrow();
  });
  it('verifies twenty derivative bytes and exact readable transcript bytes',()=>{
   expect(assets).toHaveLength(20);

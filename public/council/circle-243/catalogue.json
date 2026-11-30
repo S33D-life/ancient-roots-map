@@ -5,11 +5,11 @@
     "start": "2026-11-30",
     "end": "2026-12-06"
   },
-  "status": "PRIVATE_REVIEW",
+  "status": "OWNER_CLEARED_RELEASE_CANDIDATE",
   "question": "What light have we been given to pass on?",
   "thread": "The Lantern of Remembrance",
   "fire": null,
-  "publicationApproved": false,
+  "publicationApproved": true,
   "assetsReady": true,
   "companions": [
     {
@@ -38,10 +38,10 @@
         "title": "Milton's Mulberry reverse folio",
         "readableText": "The Council of Life\nCIRCLE 243  ·  30 NOVEMBER – 6 DECEMBER 2026\nMILTON'S MULBERRY\nMorus nigra  ·  Cambridge\n1  ·  ANCIENT FRIEND  ·  The Lantern of Remembrance\nWHAT WE KNOW\nA black mulberry. The college records that it grows from the root of an original tree planted in 1608; the college archives give 1609. It has been propped since a storm in 1795, and a mound was later added to help its branches root. Its living lineage is about 417–418 years; the present trunk is younger, and its age is unknown.\nSources: Christ's College gardens guide; Morus Londinium survey (Conservation Foundation).\nTRADITION & LORE\nBy popular tradition the tree is linked to the poet John Milton, a student at Christ's College. Researchers describe the story that he planted it as mistaken, so we tell it as tradition.\nTradition, not established fact.\nThis folio is the Mulberry's Circle 243 appearance. Its enduring record is its Ancient Friend identity in the Atlas.\n·  A REFLECTION  ·\nA life passed root to shoot, carried by many hands.\nNotice: An old tree that has been helped to stand. Who held it up?\nTHE COUNCIL QUESTION\nWhat light have we been given to pass on?\n",
         "transcriptSha256": "30b91db63254cdb3f7f8655764e5ef1e5cb771fa0542690dd6e52b7711536aff",
-        "privateReview": true
+        "privateReview": false
       },
-      "rightsStatus": "PENDING_OWNER_CLEARANCE",
-      "learningNote": "Private RC1 artwork review; no publication clearance. Generic illustration, not a verified likeness; existing individual Atlas identity retained, with no automatic record edits."
+      "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
+      "learningNote": "Generic illustration, not a verified likeness; existing individual Atlas identity retained, with no automatic record edits."
     },
     {
       "order": 2,
@@ -70,9 +70,9 @@
         "title": "Yew reverse folio",
         "readableText": "The Council of Life\nCIRCLE 243  ·  30 NOVEMBER – 6 DECEMBER 2026\nYEW\nTaxus baccata\n2  ·  TREE SPECIES  ·  The Lantern of Remembrance\nWHAT WE KNOW\nAn evergreen conifer; most yews are either male or female. On female trees a red, fleshy aril surrounds a single seed, which birds carry away. Below ground, yew partners with arbuscular mycorrhizal fungi, unlike the ectomycorrhizal partners of oak and birch. Ancient yews hollow, layer and can root inside their own trunks; with their oldest rings gone, exact ages are very hard to establish.\nSources: Thomas & Polwart 2003; Wubet et al. 2003; Ancient Tree Inventory; Woodland Trust (research: Gemini, Cycle 1). Uncertain: Taxus species limits are debated; not every yew bears arils.\nTRADITION & LORE\nYews stand in many churchyards and have long been linked with mortality, endurance and remembrance. Why they were planted there is not known: plague graves, or keeping cattle off church ground, are competing traditions rather than established history.\nTradition, not established fact.\nThis folio is Yew's Circle 243 appearance. Its enduring knowledge grows in the Yew S33D of the Living Library.\nCARE\nThe red flesh of the aril is not toxic, but the seed inside it is poisonous, and so are the needles and bark: eating them can be fatal. Never chew or swallow the seed, and keep children and animals away.\n·  A REFLECTION  ·\nEvergreen among the remembered, the yew keeps watch.\nNotice: The evergreen canopy and signs of regeneration, from a safe distance.\nTHE COUNCIL QUESTION\nWhat light have we been given to pass on?\n",
         "transcriptSha256": "5e2fb338d8bdecb6091aded96da9dab918ec7e2c5b7f310e67d5fba55dc9e168",
-        "privateReview": true
+        "privateReview": false
       },
-      "rightsStatus": "PENDING_OWNER_CLEARANCE",
+      "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
       "learningNote": "Private RC1 artwork review; no publication clearance."
     },
     {
@@ -100,10 +100,10 @@
         "title": "Rosemary reverse folio",
         "readableText": "The Council of Life\nCIRCLE 243  ·  30 NOVEMBER – 6 DECEMBER 2026\nROSEMARY\nSalvia rosmarinus\n3  ·  PLANT  ·  The Lantern of Remembrance\nWHAT WE KNOW\nAn evergreen, aromatic shrub native to the Mediterranean region, western Iberia and Morocco, and grown in Britain for at least four hundred years. Molecular studies placed it within the sages, so Rosmarinus officinalis is now Salvia rosmarinus. Its two-lipped blue to violet flowers open mainly in spring, when bees visit them; some plants begin flowering in winter.\nSources: Trees and Shrubs Online; RHS. Sourced by TEOTAG; awaiting Gemini's review.\nTRADITION & LORE\n“There's rosemary, that's for remembrance” — Ophelia, in Shakespeare's Hamlet. Sprigs of rosemary were long carried at funerals and weddings.\nTradition, not established fact.\nThis folio is Rosemary's Circle 243 appearance. Its lasting knowledge will gather in a Rosemary S33D of the Living Library.\n·  A REFLECTION  ·\nA green sprig for every name we hold dear.\nNotice: Crush a leaf between your fingers, and remember someone.\nTHE COUNCIL QUESTION\nWhat light have we been given to pass on?\n",
         "transcriptSha256": "11c7b51f66331ba759d779cc4f4b72f79c42ecdd69186ccbd83125966c8d8494",
-        "privateReview": true
+        "privateReview": false
       },
-      "rightsStatus": "PENDING_OWNER_CLEARANCE",
-      "learningNote": "Private RC1 artwork review; no publication clearance. Science sourced by TEOTAG; awaiting Gemini review, as approved for this review pack."
+      "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
+      "learningNote": "Science sourced by TEOTAG; awaiting Gemini review, as approved for this review pack."
     },
     {
       "order": 4,
@@ -132,9 +132,9 @@
         "title": "Acorn reverse folio",
         "readableText": "The Council of Life\nCIRCLE 243  ·  30 NOVEMBER – 6 DECEMBER 2026\nACORN\nQuercus robur\n4  ·  SEED  ·  The Lantern of Remembrance\nWHAT WE KNOW\nEnglish oak bears its acorns on long stalks, usually from about 40 years old. In mast years, oaks across a region crop heavily together. Most acorns are eaten by jays, mice and squirrels, but jays also hide acorns to eat later, and the forgotten ones can grow into oaks. In the UK, about 2,300 other species are associated with native oaks.\nSources: Woodland Trust; Forestry England; Mitchell et al. 2019, a UK study (326 of the species are found only on oak). Ages and counts are approximate. Research: Gemini, Cycle 1.\nTRADITION & LORE\nPlanting trees whose shade you will never sit in is an old image of care for those who come after us.\nTradition, not established fact.\nThis folio is the acorn's Circle 243 appearance. Its enduring knowledge grows in the Oak S33D of the Living Library.\n·  A REFLECTION  ·\nThe seedling is a promise: the oak still held in the acorn.\nNotice: An acorn on the ground. Who might plant it?\nTHE COUNCIL QUESTION\nWhat light have we been given to pass on?\n",
         "transcriptSha256": "e2e018fece31f9c843a6465241c3fca5d87b547efdfc9e4ab9f467d2d8aa00d1",
-        "privateReview": true
+        "privateReview": false
       },
-      "rightsStatus": "PENDING_OWNER_CLEARANCE",
+      "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
       "learningNote": "Private RC1 artwork review; no publication clearance."
     },
     {
@@ -162,9 +162,9 @@
         "title": "Dawn Redwood reverse folio",
         "readableText": "The Council of Life\nCIRCLE 243  ·  30 NOVEMBER – 6 DECEMBER 2026\nDAWN REDWOOD\nMetasequoia glyptostroboides\n5  ·  LEAF  ·  The Lantern of Remembrance\nWHAT WE KNOW\nMetasequoia was first named from fossils. Living trees were later found in China, and in 1947 seed was sent to 76 institutions around the world. It is a conifer that sheds its soft needles each autumn.\nSources: Arnold Arboretum, Harvard; Trees and Shrubs Online.\nTRADITION & LORE\nWhere it was found growing, local people called it shui-sa: the “water fir”.\nTradition, not established fact.\nThis folio is Dawn Redwood's Circle 243 appearance. Its lasting knowledge will gather in a Dawn Redwood S33D of the Living Library.\n·  A REFLECTION  ·\nAn ancestor thought lost, and found alive.\nNotice: Soft needles turning russet before they fall.\nTHE COUNCIL QUESTION\nWhat light have we been given to pass on?\n",
         "transcriptSha256": "706d042d231a712311e271e99e37d90afb8deea452552bf46fba49ecfb2da7c1",
-        "privateReview": true
+        "privateReview": false
       },
-      "rightsStatus": "PENDING_OWNER_CLEARANCE",
+      "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
       "learningNote": "Private RC1 artwork review; no publication clearance."
     },
     {
@@ -194,10 +194,10 @@
         "title": "Winter Jasmine reverse folio",
         "readableText": "The Council of Life\nCIRCLE 243  ·  30 NOVEMBER – 6 DECEMBER 2026\nWINTER JASMINE\nJasminum nudiflorum\n6  ·  FLOWER  ·  The Lantern of Remembrance\nWHAT WE KNOW\nA shrub from northern China, bearing bright-yellow flowers, usually six-lobed, on bare green stems; in Britain they open from November to February. Robert Fortune brought it here in 1844. It is a garden plant, not a native wildflower.\nSources: Royal Horticultural Society; Trees and Shrubs Online; Flora of China.\nTRADITION & LORE\nIn China it is called yingchun, “welcoming spring”, because it flowers before most spring blossoms. Some writers count it among the “Four Friends in the Snow” with plum, narcissus and camellia; other lists name wintersweet instead.\nSource: CGTN 2020; Milner Gardens, VIU; Tencent News 2023. The lists differ.\nTradition, not established fact.\nThis folio is Winter Jasmine's Circle 243 appearance. Its lasting knowledge will gather in a Winter Jasmine S33D of the Living Library.\n·  A REFLECTION  ·\nSmall lights where nothing else blooms.\nNotice: Yellow on a bare wall, on the darkest days.\nTHE COUNCIL QUESTION\nWhat light have we been given to pass on?\n",
         "transcriptSha256": "17fa3208cf71499d2b2df2405107d795e7ba7c84e38fed558ea5acb4264250a6",
-        "privateReview": true
+        "privateReview": false
       },
-      "rightsStatus": "PENDING_OWNER_CLEARANCE",
-      "learningNote": "Private RC1 artwork review; no publication clearance. Permitted v1 art fallback: flowers are stylised; winter jasmine usually has six lobes. Corrected art is not substituted."
+      "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
+      "learningNote": "Permitted v1 art fallback: flowers are stylised; winter jasmine usually has six lobes. Corrected art is not substituted."
     },
     {
       "order": 7,
@@ -224,9 +224,9 @@
         "title": "Medlar reverse folio",
         "readableText": "The Council of Life\nCIRCLE 243  ·  30 NOVEMBER – 6 DECEMBER 2026\nMEDLAR\nMespilus germanica\n7  ·  FRUIT  ·  The Lantern of Remembrance\nWHAT WE KNOW\nMedlars are picked from late October to November, ideally after a hard frost, then stored to “blet”: the fruit softens as its starches turn to sugars and its acids and tannins fall away.\nSources: Royal Horticultural Society.\nTRADITION & LORE\nProbably brought to Britain in Roman times, medlars were eaten in medieval winters, when little other fresh fruit was to be had.\nTradition, not established fact.\nThis folio is the Medlar's Circle 243 appearance. Its lasting knowledge will gather in a Medlar S33D of the Living Library.\n·  A REFLECTION  ·\nSome sweetness comes only after letting go.\nNotice: Fruit left on a branch after the frost.\nTHE COUNCIL QUESTION\nWhat light have we been given to pass on?\n",
         "transcriptSha256": "1b9a26f6d1542a521c42e355971996ed1187055a40449c460171f75519d71fd4",
-        "privateReview": true
+        "privateReview": false
       },
-      "rightsStatus": "PENDING_OWNER_CLEARANCE",
+      "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
       "learningNote": "Private RC1 artwork review; no publication clearance."
     },
     {
@@ -253,9 +253,9 @@
         "title": "Candlesnuff Fungus reverse folio",
         "readableText": "The Council of Life\nCIRCLE 243  ·  30 NOVEMBER – 6 DECEMBER 2026\nCANDLESNUFF FUNGUS\nXylaria hypoxylon\n8  ·  FUNGUS  ·  The Lantern of Remembrance\nWHAT WE KNOW\nIt grows on the deadwood of broadleaved trees, often through moss, and fruits all year round. The white powder on its tips is made of asexual spores. It is not poisonous, but far too small and tough to eat. Look, and leave it be.\nSources: Woodland Trust.\nTRADITION & LORE\nIts names describe how it looks: candlesnuff, for a snuffed-out wick; stag’s horn and carbon antlers, for its branching tips. We have found no established folklore beyond these names, so this space stays open.\nSource: Woodland Trust.\nTradition, not established fact.\nThis folio is Candlesnuff's Circle 243 appearance. Its lasting knowledge will gather in a Candlesnuff S33D of the Living Library.\n·  A REFLECTION  ·\nCandles on fallen wood: the old tree still gives light.\nNotice: Small white tips on a mossy log.\nTHE COUNCIL QUESTION\nWhat light have we been given to pass on?\n",
         "transcriptSha256": "38759924d6f362ca569016e02ac36b47e4ea139a1415a47698d889ad5fecac54",
-        "privateReview": true
+        "privateReview": false
       },
-      "rightsStatus": "PENDING_OWNER_CLEARANCE",
+      "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
       "learningNote": "Private RC1 artwork review; no publication clearance."
     },
     {
@@ -280,9 +280,9 @@
         "title": "Paradise Lost reverse folio",
         "readableText": "The Council of Life\nCIRCLE 243  ·  30 NOVEMBER – 6 DECEMBER 2026\nPARADISE LOST\nJohn Milton  ·  1667\n9  ·  BOOK  ·  The Lantern of Remembrance\nABOUT THE BOOK\nJohn Milton's epic poem, first published in 1667. Its text is in the public domain. The artwork here is original and shows no edition or cover.\nTRADITION & LORE\nBook III opens with an invocation to light: “Hail holy Light.” The poem's theology is Milton's own perspective, offered here as literature.\nTradition, not established fact.\nThis folio is the book's Circle 243 appearance. Its lasting knowledge will gather in a Paradise Lost book seed of the Living Library.\n·  A REFLECTION  ·\nLight, received, is light to pass on.\nNotice: The first light of morning, and what it shows you.\nTHE COUNCIL QUESTION\nWhat light have we been given to pass on?\n",
         "transcriptSha256": "04b0e6e3365fdfde98705238e222bb1f2349831ad4b2937472bd0ae5f20902a2",
-        "privateReview": true
+        "privateReview": false
       },
-      "rightsStatus": "PENDING_OWNER_CLEARANCE",
+      "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
       "learningNote": "Private RC1 artwork review; no publication clearance."
     },
     {
@@ -309,9 +309,9 @@
         "title": "Robin reverse folio",
         "readableText": "The Council of Life\nCIRCLE 243  ·  30 NOVEMBER – 6 DECEMBER 2026\nROBIN\nErithacus rubecula\n10  ·  BIRD  ·  The Lantern of Remembrance\nWHAT WE KNOW\nRobins sing nearly all year round and defend their territories through winter, using song to keep rivals at bay. The UK holds about 6.7 million breeding territories.\nSources: RSPB.\nTRADITION & LORE\nIn folk tradition, a robin's visit is linked with loved ones who have died.\nTradition, not established fact.\nThis folio is the Robin's Circle 243 appearance. Its lasting knowledge will gather in a Robin S33D of the Living Library.\n·  A REFLECTION  ·\nA small, bright voice keeping company with the remembered.\nNotice: A robin's winter song. Who comes to mind?\nTHE COUNCIL QUESTION\nWhat light have we been given to pass on?\n",
         "transcriptSha256": "f1d7164d62ffc524eff9afe3bd4ea83f3fcf49c81407500cba090b51c1428b3d",
-        "privateReview": true
+        "privateReview": false
       },
-      "rightsStatus": "PENDING_OWNER_CLEARANCE",
+      "rightsStatus": "OWNER_APPROVED_PUBLIC_COUNCIL_USE",
       "learningNote": "Private RC1 artwork review; no publication clearance."
     }
   ]

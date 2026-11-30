@@ -15,7 +15,7 @@ async function renderReview() {
 
   customElements.define('circle-243-preview-frame', Circle243PreviewFrame);
   document.querySelector('#question').textContent = question || 'Weekly inquiry awaiting curatorial approval.';
-  document.querySelector('#notice').textContent = 'The Lantern of Remembrance. Private RC1 review — artwork is not cleared for publication.';
+  document.querySelector('#notice').textContent = 'The Lantern of Remembrance. Explore the companions and their learning folios. No Fire time is confirmed.';
   const list = document.querySelector('#companions');
   for (const companion of companions) {
     const item = document.createElement('li');
