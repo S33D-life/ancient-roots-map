@@ -145,7 +145,7 @@ jobs:
           CI_BUILD_ID: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: node scripts/check-council-public-bytes.mjs
       - name: Exact source identity
-        run: git log -1 --format='%H %T'
+        run: git -c safe.directory="$GITHUB_WORKSPACE" log -1 --format='%H %T'
       - run: npx playwright test --config playwright.circle243.config.ts
         env:
           CI: "true"
