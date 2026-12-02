@@ -24,7 +24,7 @@ const CouncilOfLifePage = () => {
   useDocumentTitle("Council of Life");
   const location = useLocation();
   const returnEdition = Number(new URLSearchParams(location.search).get('circle'));
-  const selectedEdition = timeTree.editions.some(e => e.number === returnEdition) ? returnEdition : Number(location.hash.match(/(?:previous-circle-|historical-circle-)(234|235|236|237|238|239|240|241)/)?.[1] || timeTree.current);
+  const selectedEdition = timeTree.editions.some(e => e.number === returnEdition) ? returnEdition : Number(location.hash.match(/(?:previous-circle-|historical-circle-)(234|235|236|237|238|239|240|241|242)/)?.[1] || timeTree.current);
   const [deckNode, setDeckNode] = useState<string | null>(null);
   const doorway = useRef<HTMLButtonElement>(null);
   const closeDeck = useRef<HTMLButtonElement>(null);

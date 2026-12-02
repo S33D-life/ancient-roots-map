@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMapFocus } from "@/hooks/use-map-focus";
 import { getRootstonesByCountrySlug } from "@/data/rootstones";
 import { buildAreaMapUrl } from "@/utils/map-link";
+import { createPlacePopup } from "@/utils/mapPopupContent";
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
@@ -314,7 +315,7 @@ export default function PlaceMapPreview({
         });
 
         const marker = L.marker([node.lat, node.lng], { icon });
-        marker.bindPopup(`<div style="font-size:12px;"><strong>${node.name}</strong><br/>${node.kind} · ${node.sourceStatus}</div>`);
+        marker.bindPopup(createPlacePopup(node.name, node.kind, node.sourceStatus));
         cluster.addLayer(marker);
         markerRefs.current.push({
           marker,

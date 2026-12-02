@@ -3,6 +3,7 @@
  */
 import { useEffect, useRef } from "react";
 import L from "leaflet";
+import { createPulsePopup } from "@/utils/mapPopupContent";
 import { useForestPulse, type PulseTimeRange } from "@/hooks/use-forest-pulse";
 import { PULSE_OPACITY, PULSE_ANIM_DURATION, type PulseLevel } from "@/utils/forestPulse";
 
@@ -68,32 +69,26 @@ export function usePulseMapLayer(
       }
 
       // Center indicator with popup
+      const dot = document.createElement("div");
+      dot.style.cssText = `
+        width:10px;height:10px;border-radius:50%;
+        background:hsla(${hue},50%,55%,${0.4 + opacity});
+        box-shadow:0 0 8px hsla(${hue},50%,55%,${opacity});
+        cursor:pointer;
+      `;
+      dot.title = signal.name;
       const icon = L.divIcon({
         className: "pulse-center-marker",
-        html: `<div style="
-          width:10px;height:10px;border-radius:50%;
-          background:hsla(${hue},50%,55%,${0.4 + opacity});
-          box-shadow:0 0 8px hsla(${hue},50%,55%,${opacity});
-          cursor:pointer;
-        " title="${signal.name}"></div>`,
+        html: dot,
         iconSize: [10, 10],
         iconAnchor: [5, 5],
       });
 
       const marker = L.marker([signal.lat, signal.lng], { icon, zIndexOffset: 400 }).addTo(layer);
 
-      const signalDetails = signal.signals
-        .filter(s => s.value > 0)
-        .map(s => `${s.icon} ${s.value} ${s.label}`)
-        .join("<br>");
-
-      marker.bindPopup(`
-        <div style="font-family:serif;min-width:160px;text-align:center;padding:4px 0">
-          <p style="font-size:12px;font-weight:500;margin:0 0 2px">${signal.name}</p>
-          <p style="font-size:9px;color:#888;margin:0 0 4px;font-style:italic">${signal.story}</p>
-          <div style="font-size:10px;line-height:1.6;color:#999">${signalDetails}</div>
-        </div>
-      `, { className: "pulse-popup", maxWidth: 200 });
+      marker.bindPopup(createPulsePopup(signal.name, signal.story, signal.signals), {
+        className: "pulse-popup", maxWidth: 200,
+      });
     });
 
     layer.addTo(map);
