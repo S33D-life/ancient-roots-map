@@ -37,6 +37,20 @@ This closes the loop between repository work and the existing Notion board witho
 
 ---
 
+## Mandatory room preflight — recover before building
+
+For **every room, feature, redesign or integration task**, perform this read-only check automatically at task entry, before proposing an implementation, generating a replacement UI or editing source. Do not wait for the owner to remind you. Scope the check to the requested room and its dependencies; do not repeat a whole-project audit.
+
+1. Resolve the existing room identity and routes from the room registry (`src/config/heartwoodRooms.ts` where applicable), `PROJECT_MAP.md`, route/config files and the actual implementation. Search aliases, components, hooks, services, data contracts, tests and shared UI; inspect the existing interface when accessible. Record the exact source revision, and distinguish served behavior, code present, private prototype, in-flight work and planned ideas.
+2. Check the current Compass, owning room record, Builder's Bench and relevant active PRs/branches, recovered artifacts and unfinished implementations. Reuse existing designs, data identities and shared services. If a source is unavailable, state the gap; absence of evidence is not evidence that a feature does not exist.
+3. Before modifying code, record a concise Room Preflight in the existing task/PR: room and exact base SHA; source paths and existing behavior; relevant prior work and dependencies; preserve/reuse list; actual gap; proposed smallest integration; focused acceptance/regression tests. For non-room tasks, record why the room check is not applicable. Do not create a new inventory or standalone document for every task.
+4. Default to **reuse / refine / extend / repair** inside the actual room. Preserve its visual identity, routes, canonical record identities, permissions, existing working functionality and original 3D/2D journeys. A new implementation or standalone prototype requires a specific reason, a path back into the existing room and a preservation/rollback plan; replacement of working foundations requires owner review. If scope or existing-work conflict prevents safe integration, pause only that implementation and report the blocker.
+5. On completion, identify the actual room diff, new behavior and preserved behavior at the exact candidate SHA. Exercise the originating journey and return path where applicable. A standalone proof is not an integrated feature; a tested candidate is not a deployed feature. Retain the existing release and privacy gates.
+
+Use the existing PR template for the preflight receipt. Missing or stale receipts are a review blocker for room changes; repeat the check when the relevant baseline or scope changes. A future scoped, read-only tooling/CI check may validate receipt presence and source references, but must not claim to prove semantic reuse, grant approval, or collect private data. No workflow or integration-settings change is implied by this contract.
+
+---
+
 ## Branch + PR rules
 
 - **Never commit directly to `main`.**
