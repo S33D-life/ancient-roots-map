@@ -10,12 +10,14 @@
 - Builder's Bench board row / Completion Card:
 
 ## Room preflight (complete before implementation)
-<!-- For a non-room task, state why this is not applicable. Keep evidence public-safe. -->
-- Existing room / route / component and exact inspected base SHA:
-- Existing behavior, source paths, tests and shared data identities:
-- Relevant prior PRs / branches / room records / artifacts:
-- What we preserve and reuse:
-- Actual gap and smallest integrated improvement:
+<!-- Run npm run room:preflight -- <room-key> before edits. For a non-room task, state why this is not applicable. Keep evidence public-safe. -->
+- Room keys:
+- Inspected base:
+- Source paths:
+- Prior work and unavailable sources:
+- Preserve and reuse:
+- Integration gap and scope:
+- Focused acceptance tests:
 - If starting fresh or making a standalone prototype: reason, integration path, preservation / rollback plan, owner decision where required:
 - [ ] Existing room and prior work inspected before edits; unavailable sources explicitly noted:
 - [ ] Existing journeys preserved and focused regression/return tests planned:
