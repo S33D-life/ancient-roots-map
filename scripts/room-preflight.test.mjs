@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
-import { affectedRooms, discover, matchesRoom, validateReceipt } from "./room-preflight.mjs";
+import { affectedRooms, discover, matchesRoom, reviewedBase, validateReceipt } from "./room-preflight.mjs";
 
 const base = "a".repeat(40);
 const expectedRoomRoot = "src/components/library/ArboriumRoom.tsx";
@@ -80,6 +80,13 @@ test("accepts only complete, current receipts citing the existing room source", 
   assert(check(body("missing.ts")).some((error) => error.startsWith("Use tracked")));
   assert(check(body().replace("Keep the ID starter and Family Mode.", "TBD")).some((error) => error.includes("Preserve and reuse")));
   assert(check(body().replace("## Evidence", "- Inspected base: duplicate\n## Evidence")).length > 0);
+});
+
+test("uses the merge checkout base and requires the exact event head as the second parent", () => {
+  const head = "b".repeat(40);
+  assert.equal(reviewedBase([base, head], head), base);
+  assert.throws(() => reviewedBase([base, head], "c".repeat(40)), /merge checkout/);
+  assert.throws(() => reviewedBase([head], head), /merge checkout/);
 });
 
 test("the actual checkout resolves every registry room and finds Arborium's test and unfinished work", () => {

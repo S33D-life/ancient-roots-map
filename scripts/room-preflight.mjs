@@ -131,7 +131,7 @@ export function matchesRoom(room, value) {
 function evidenceFor(room, files, read, openPrs, localBranches) {
   const relevant = new RegExp(`\\b(?:${[room.key.replaceAll("-", "[- ]?"), room.component, ...room.roots.map((file) => path.basename(file, path.extname(file)))].filter(Boolean).join("|")})\\b`, "i");
   const sourceFiles = [...new Set([...room.owned, ...room.dependencies])];
-  const sourceNames = [...new Set(sourceFiles.map((file) => path.basename(file).replace(/\.tsx?$/, "")))];
+  const sourceNames = [...new Set(room.owned.filter(isSourceFile).map((file) => path.basename(file).replace(/\.tsx?$/, "")))];
   const tests = [];
   const docs = [];
   for (const file of files) {
@@ -219,14 +219,20 @@ export function affectedRooms(before, after, changes) {
   return [...rooms.values()];
 }
 
-function reviewPullRequest(reportOnly) {
-  const payload = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
-  const base = payload.pull_request?.base?.sha;
-  const head = payload.pull_request?.head?.sha;
-  if (!hashPattern.test(base) || !hashPattern.test(head)
-    || git("rev-parse", "HEAD^1", "HEAD^2").trim() !== `${base}\n${head}`) {
+export function reviewedBase(parents, prHead) {
+  const [base, head] = parents;
+  if (parents.length !== 2 || !hashPattern.test(base) || !hashPattern.test(head) || head !== prHead) {
     throw new Error("Run validation on the GitHub pull_request merge checkout with fetch-depth 2.");
   }
+  return base;
+}
+
+function reviewPullRequest(reportOnly) {
+  const payload = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+  const parents = git("rev-list", "--parents", "-n", "1", "HEAD").trim().split(" ").slice(1);
+  const base = reviewedBase(parents, payload.pull_request?.head?.sha);
+  // The event's base SHA can lag the current merge ref for an old PR.
+  console.log(`Room preflight: checking against the merge checkout base ${base}.`);
   const baseline = treeReader(base);
   const merged = treeReader("HEAD");
   const changes = splitPaths(git("diff", "--name-only", "--no-renames", "-z", base, "HEAD"));
