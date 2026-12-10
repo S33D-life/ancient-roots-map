@@ -29,6 +29,6 @@ test('243 original renderer: ten real front/back textures, 242 round-trip and St
   }
   await page.getByRole('button',{name:'Return to the Council Deck',exact:true}).click();
  }
- await page.getByRole('link',{name:'← Previous Circle',exact:true}).click();await expect(page.locator('#brandline')).toContainText('242 · PREVIOUS');await drawTreeFrame(page);
- await page.getByRole('link',{name:'Next Circle →',exact:true}).click();await expect(page.locator('#brandline')).toContainText('243 · CURRENT / OPEN');await drawTreeFrame(page);await page.goBack();await expect(page.locator('#brandline')).toContainText('242 · PREVIOUS');
+ await page.getByRole('link',{name:'← Previous Circle',exact:true}).click();await expect(page.locator('#brandline')).toContainText('242 · HISTORICAL');await drawTreeFrame(page);
+ await page.getByRole('link',{name:'Next Circle →',exact:true}).click();await expect(page.locator('#brandline')).toContainText('243 · PREVIOUS');await drawTreeFrame(page);await page.goBack();await expect(page.locator('#brandline')).toContainText('242 · HISTORICAL');
 });

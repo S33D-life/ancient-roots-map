@@ -27,9 +27,9 @@ describe('Circle 243 private Council-only release preparation',()=>{
   for(const a of assets){const b=readFileSync('public/council/circle-243/'+a.file);expect(b.length).toBe(a.bytes);expect(a.bytes).toBeLessThanOrEqual(512000);expect(createHash('sha256').update(b).digest('hex')).toBe(a.sha256);}
   for(const c of catalogue.companions){const text=readFileSync(`public/council/circle-243/transcripts/${c.key}.txt`,'utf8');expect(text).toBe(c.reverse.readableText);expect(createHash('sha256').update(text).digest('hex')).toBe(c.reverse.transcriptSha256);expect(c.reverse.readableText).toContain(catalogue.question);}
  });
- it('retains historical selection and marks only the private reference edition current',()=>{
-  expect(selectedEdition(null,tree)).toBe(243);for(let n=234;n<=243;n++)expect(selectedEdition(String(n),tree)).toBe(n);
-  expect(tree.editions.find(e=>e.number===242)?.state).toBe('PREVIOUS');expect(tree.editions.filter(e=>e.state==='CURRENT / OPEN')).toHaveLength(1);
+ it('retains historical selection and the complete preceding Circle',()=>{
+  expect(selectedEdition(null,tree)).toBe(244);for(let n=234;n<=243;n++)expect(selectedEdition(String(n),tree)).toBe(n);
+  expect(tree.editions.find(e=>e.number===243)?.state).toBe('PREVIOUS');expect(tree.editions.filter(e=>e.state==='CURRENT / OPEN')).toHaveLength(1);
  });
  it('does not add account, vote, reward, upload or backend calls',()=>{
   const source=readFileSync('public/tetol/circle-235/pre-fire/runtime/companion-frames-243.js','utf8');expect(source).toContain("from '/council/circle-239/living-frame.js'");expect(source).not.toMatch(/supabase|\.rpc\(|\.insert\(|\.update\(|issueReward|cast_influence_vote|upload\(/);
