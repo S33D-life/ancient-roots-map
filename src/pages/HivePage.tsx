@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useSearchParams } from "react-router-dom";
+import { HiveWayBack, HiveArboriumDoors } from "@/components/arborium/HiveDoors";
+import { cameFromArborium } from "@/components/arborium/familyHives";
 import { useMapFocus } from "@/hooks/use-map-focus";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,6 +67,8 @@ interface InfluenceTx {
 
 const HivePage = () => {
   const { family } = useParams<{ family: string }>();
+  const [searchParams] = useSearchParams();
+  const fromArborium = cameFromArborium(searchParams);
   const { focusMap } = useMapFocus();
   const hive = family ? getHiveBySlug(family) : null;
   const { getStatusForFamily } = useHiveSeasonalStatus();
@@ -244,11 +248,7 @@ const HivePage = () => {
       <Header />
       <div className="container mx-auto px-4 pb-20 max-w-5xl" style={{ paddingTop: 'var(--content-top)' }}>
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 mb-6 text-sm font-serif text-muted-foreground">
-          <Link to="/hives" className="hover:text-primary transition-colors">Species Hives</Link>
-          <span>/</span>
-          <span className="text-foreground">{hive.displayName}</span>
-        </div>
+        <HiveWayBack hive={hive} fromArborium={fromArborium} />
 
         {/* Hive Header */}
         <motion.div
@@ -742,6 +742,7 @@ const HivePage = () => {
               </span>
               <p className="text-[10px] text-muted-foreground/50 mt-0.5">Browse species families</p>
             </Link>
+            <HiveArboriumDoors hive={hive} />
           </div>
         </div>
       </div>
