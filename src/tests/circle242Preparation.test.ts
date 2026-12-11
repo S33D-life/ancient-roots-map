@@ -15,11 +15,11 @@ describe('Circle 242 Holly release',()=>{
   expect(catalogue.question).toBe('What does the living world keep alive through the darker days?');
   expect(catalogue.fire).toBeNull();expect(catalogue.publicationApproved).toBe(true);expect(catalogue.assetsReady).toBe(true);
  });
- it('preserves242 and every historical selector after243 rollover',()=>{
-  expect(selectedEdition(null,tree)).toBe(243);
-  for(let n=234;n<=242;n++)expect(selectedEdition(String(n),tree)).toBe(n);
-  expect(tree.editions.find(e=>e.number===242)?.state).toBe('PREVIOUS');
-  expect(()=>selectedEdition('244',tree)).toThrow();
+ it('preserves 242 and every historical selector after the 244 rollover',()=>{
+  expect(selectedEdition(null,tree)).toBe(244);
+  for(let n=234;n<=243;n++)expect(selectedEdition(String(n),tree)).toBe(n);
+  expect(tree.editions.find(e=>e.number===242)?.state).toBe('HISTORICAL');
+  expect(()=>selectedEdition('245',tree)).toThrow();
  });
  it('requires complete matching pairs and rejects unpublished public editions',()=>{
   expect(validateEdition(catalogue,at('www.s33d.life')).number).toBe(242);

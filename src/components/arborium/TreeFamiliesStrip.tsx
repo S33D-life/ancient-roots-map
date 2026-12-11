@@ -6,6 +6,17 @@
  * Designed to grow into family chambers over time.
  */
 
+import { useEffect, useRef } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ROUTES } from "@/lib/routes";
+import {
+  ARBORIUM_FAMILIES_ANCHOR,
+  getArboriumFamilyHives,
+  hivePathFromArborium,
+  joinNames,
+} from "./familyHives";
+import { arriveAtTop } from "./HiveDoors";
+
 interface FamilyTile {
   emoji: string;
   name: string;
@@ -21,8 +32,19 @@ const FAMILIES: FamilyTile[] = [
 ];
 
 export default function TreeFamiliesStrip() {
+  const familyHives = getArboriumFamilyHives();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { hash } = useLocation();
+
+  // Returning from a Hive lands here rather than at the top of the room.
+  useEffect(() => {
+    if (hash === `#${ARBORIUM_FAMILIES_ANCHOR}`) {
+      sectionRef.current?.scrollIntoView({ block: "start" });
+    }
+  }, [hash]);
+
   return (
-    <section className="space-y-3">
+    <section ref={sectionRef} id={ARBORIUM_FAMILIES_ANCHOR} className="space-y-3 scroll-mt-20">
       <header>
         <p className="text-[10px] font-serif uppercase tracking-[0.2em] text-amber-900/65 dark:text-amber-300/70">
           Tree Families
@@ -50,9 +72,46 @@ export default function TreeFamiliesStrip() {
         ))}
       </div>
 
-      <p className="text-[10px] font-serif italic text-muted-foreground/50 pt-1">
-        Family chambers will open gradually — one species group at a time.
-      </p>
+      {familyHives.length > 0 && (
+        <nav aria-label="Family Hives" className="pt-2 space-y-2">
+          <p className="text-xs font-serif text-muted-foreground/80 leading-relaxed">
+            Each of these trees has kin. Step into a family Hive to meet them.
+          </p>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {familyHives.map(({ hive, starters }) => (
+              <li key={hive.slug}>
+                <Link
+                  to={hivePathFromArborium(hive.slug)}
+                  className="flex items-center gap-3 min-h-[52px] rounded-2xl border border-amber-900/15 dark:border-amber-200/12 bg-[hsl(45_35%_96%)]/70 dark:bg-[hsl(80_16%_13%)]/75 px-3.5 py-2.5
+                    transition-colors hover:border-amber-900/35 dark:hover:border-amber-200/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span className="text-xl leading-none select-none" aria-hidden>{hive.icon}</span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-serif text-sm text-foreground leading-tight">{hive.displayName}</span>
+                    <span className="block text-[11px] font-serif text-muted-foreground/75 mt-0.5 leading-snug">
+                      Home of the {joinNames(starters.map((s) => s.common))}
+                    </span>
+                  </span>
+                  <span className="text-muted-foreground/60 font-serif" aria-hidden>→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
+        <p className="text-[10px] font-serif italic text-muted-foreground/50">
+          Family chambers will open gradually — one species group at a time.
+        </p>
+        <Link
+          to={ROUTES.HOME}
+          onClick={arriveAtTop}
+          className="text-xs font-serif text-muted-foreground hover:text-foreground underline-offset-4 hover:underline py-2"
+        >
+          🌳 Return to the Tree
+        </Link>
+      </div>
     </section>
   );
 }
