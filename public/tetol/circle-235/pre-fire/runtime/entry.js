@@ -3,12 +3,16 @@ if (!window.S33D_STATIC_CURRENT_CIRCLE_READY) throw new Error("Current Circle pr
 
 import { selectedEdition as resolveSelectedEdition } from '/council/published-selector.js';
 import { installTimeTree } from './council-time-tree.js';
+import { isPrivateReview, reviewEdition } from '/council/circle-244/private-edition.js';
 const D = window.TETOL;
 let selectedCircle;
+const requestedCircle = new URLSearchParams(location.search).get('circle');
+const privateEdition = requestedCircle === '244' && isPrivateReview() ? reviewEdition : undefined;
 try {
   const response=await fetch('/council/time-tree.json',{cache:'no-store'});
   if(!response.ok) throw new Error('Published selector unavailable');
-  selectedCircle=resolveSelectedEdition(new URLSearchParams(location.search).get('circle'),await response.json());
+  const tree = await response.json();
+  selectedCircle = privateEdition?.number ?? resolveSelectedEdition(requestedCircle, tree);
 } catch(error) {
   document.body.replaceChildren();
   const alert=document.createElement('p');alert.setAttribute('role','alert');alert.textContent='Current Council unavailable. Return to the Council Canopy to choose a historical Circle.';
@@ -37,8 +41,8 @@ if (!window.S33D_SHEET_GESTURE_READY) throw new Error('Council loader and runtim
 if (!circle240 && !folioCircle && ![234,235,236,237,238,239].includes(selectedCircle)) throw new Error('Unsupported Council edition');
 companionFrames = folioCircle ? await import(`./companion-frames-${selectedCircle}.js`) : circle240 ? await import('./companion-frames-240.js') : framedCircle === 236 ? await import('./companion-frames.js') : framedCircle === 237 ? await import('./companion-frames-237.js') : framedCircle === 238 ? await import('./companion-frames-238.js') : framedCircle === 239 ? await import('./companion-frames-239.js') : null;
 if (companionFrames) await companionFrames.installCompanionFrames(D);
-timeTree = await installTimeTree(D, selectedCircle);
-if (folioCircle) document.getElementById('council-return')?.setAttribute('href', `/council/circle-${selectedCircle}/index.html`);
+timeTree = await installTimeTree(D, selectedCircle, privateEdition);
+if (folioCircle && !privateEdition) document.getElementById('council-return')?.setAttribute('href', `/council/circle-${selectedCircle}/index.html`);
 } catch (error) {
   document.body.replaceChildren();
   const message = document.createElement('p'); message.setAttribute('role','alert');

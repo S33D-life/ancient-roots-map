@@ -1,5 +1,5 @@
 {
-  "current": 243,
+  "current": 244,
   "editions": [
     {
       "number": 234,
@@ -43,13 +43,18 @@
     },
     {
       "number": 242,
-      "state": "PREVIOUS",
+      "state": "HISTORICAL",
       "canopy": "/council/circle-242/index.html"
     },
     {
       "number": 243,
-      "state": "CURRENT / OPEN",
+      "state": "PREVIOUS",
       "canopy": "/council/circle-243/index.html"
+    },
+    {
+      "number": 244,
+      "state": "CURRENT / OPEN",
+      "canopy": "/council/circle-244/index.html"
     }
   ]
 }
