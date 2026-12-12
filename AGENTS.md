@@ -35,6 +35,13 @@ The FUSE-mounted local path runs slow under load and can occasionally fill the d
 
 This closes the loop between repository work and the existing Notion board without a new status database or unattended synchronisation.
 
+### Living Loom handoffs
+
+1. Start at the [TEOTAG Directory](https://app.notion.com/p/35215b58480d810d9f4ec3615b5cccfc) and Current Compass, then follow the [Operating Spine — Living Loom](https://app.notion.com/p/35215b58480d817fa768e8426560f674) and [Harvest Register](https://app.notion.com/p/3e315b58480d81b5a856d7b3a5b23101) to the existing owning record. Recover the latest evidence, dependencies and approval boundaries before acting.
+2. Preserve every substantive dispatched or accepted prompt and return in the owning Notion record, verbatim or by a verified link to its approved restricted original. Use one stable undertaking ID with the date, sender, recipient, scope and approval state. Preserve amendments and distinguish proposals from accepted decisions. Include the Completion Card evidence, artifact links, remaining gates, next action and owner in the return.
+3. Index both the prompt and return under the same ID in the existing Harvest Register. Read back the record and index, verify the linked evidence within its existing audience, and preserve access restrictions. Send only `<Companion> returned — <undertaking ID>` once the handoff is verified. If access prevents preservation, report the precise blocker and keep the handoff pending.
+4. When a companion sends a short return signal, recover the latest matching unacknowledged return via the Register or owning record, verify its evidence and record the acknowledgement against that ID. Treat the acknowledgement as a receipt. Release, dispatch and access changes still require their own authority.
+
 ---
 
 ## Mandatory room preflight — recover before building

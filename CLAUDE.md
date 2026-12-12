@@ -38,6 +38,8 @@ npm run guard:assets        # asset bundle size budget
 
 The imported `AGENTS.md` owns branch, lanes, PR, release, privacy and approval conventions. Use this file only for Claude-specific architecture and commands. Do not infer permission to change Claude project settings, auto-memory, hooks or installed MCP servers.
 
+Follow the imported Living Loom workflow to preserve and verify substantive prompts and returns before issuing the short return signal.
+
 ## Architecture
 
 ### Stack
