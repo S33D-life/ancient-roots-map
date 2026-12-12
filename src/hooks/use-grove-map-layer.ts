@@ -1,3 +1,4 @@
+import { escapeHtml } from "@/utils/escapeHtml";
 /**
  * useGroveMapLayer — renders detected groves on the Leaflet map
  * as soft radial halos with center markers. Strength scales opacity.
@@ -46,7 +47,7 @@ function createCenterIcon(grove: GroveCandidate): L.DivIcon {
       box-shadow:0 0 12px hsla(${hue},50%,50%,${opacity * 0.3});
       font-size:14px;cursor:pointer;
       transition:all 0.3s ease;
-    " title="${grove.suggested_name}">${symbol}</div>`,
+    " title="${escapeHtml(grove.suggested_name ?? "")}">${symbol}</div>`,
     iconSize: [28, 28],
     iconAnchor: [14, 14],
   });
@@ -119,7 +120,7 @@ export function useGroveMapLayer(
 
       marker.bindPopup(`
         <div style="font-family:serif;min-width:180px;text-align:center;padding:4px 0">
-          <p style="font-size:14px;font-weight:500;margin:0 0 4px">${suggested_name}</p>
+          <p style="font-size:14px;font-weight:500;margin:0 0 4px">${escapeHtml(suggested_name ?? "")}</p>
           <p style="font-size:10px;color:#888;margin:0 0 6px">
             ${isSpecies ? "Species Grove" : "Local Grove"} · ${trees.length} trees
           </p>
