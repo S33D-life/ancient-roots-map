@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -27,6 +29,13 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Test Room Preflight
+        run: npm run room:preflight:test
+
+      - name: Report Room Preflight receipt
+        if: github.event_name == 'pull_request'
+        run: npm run room:preflight -- --report-pr
 
       - name: Security check
         run: npm run security:check

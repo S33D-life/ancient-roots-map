@@ -14,6 +14,8 @@
     "security:check": "node scripts/security-check.mjs",
     "guard:config-churn": "node scripts/assert-no-churn-writers.mjs",
     "guard:assets": "node scripts/asset-budget.mjs",
+    "room:preflight": "node scripts/room-preflight.mjs",
+    "room:preflight:test": "node --test scripts/room-preflight.test.mjs",
     "check:duplicates": "node scripts/check-duplicate-artifacts.mjs",
     "release-check": "npm run council:static:check && npm run council:share:check && npm run typecheck && npm run lint && npm run security:check && npm run check:duplicates && npm run guard:assets && npm run test && npm run build",
     "import:rootstones": "node scripts/import-rootstones.mjs",
