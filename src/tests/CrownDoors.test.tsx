@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MapFilterProvider } from "@/contexts/MapFilterContext";
 import { ONE_CIRCLE_MANY_SURFACES } from "@/data/crown/growths";
 import GoldenDreamPage from "@/pages/GoldenDreamPage";
 import GrowthFolioPage from "@/pages/GrowthFolioPage";
@@ -13,10 +14,12 @@ vi.mock("@/hooks/use-growth-tasks", () => ({ useGrowthTasks: () => ({ isError: t
 
 const renderJourney = (path = "/golden-dream") => render(
   <MemoryRouter initialEntries={[path]}>
-    <Routes>
-      <Route path="/golden-dream" element={<GoldenDreamPage />} />
-      <Route path="/golden-dream/growth/:growthId" element={<GrowthFolioPage />} />
-    </Routes>
+    <MapFilterProvider>
+      <Routes>
+        <Route path="/golden-dream" element={<GoldenDreamPage />} />
+        <Route path="/golden-dream/growth/:growthId" element={<GrowthFolioPage />} />
+      </Routes>
+    </MapFilterProvider>
   </MemoryRouter>,
 );
 
