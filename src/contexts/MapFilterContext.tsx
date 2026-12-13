@@ -134,6 +134,8 @@ export const MapFilterProvider = ({ children }: { children: ReactNode }) => {
     // Council fragments and companion queries belong to its edition/return journey.
     // Filter synchronisation otherwise drops the historical Circle fragment.
     if (pathname === '/council-of-life' || /^\/(?:council|review\/council)(?:\/|$)/.test(pathname)) return;
+    // Crown owns its Growth Folio anchors and the route state used to return focus.
+    if (pathname === '/golden-dream' || pathname.startsWith('/golden-dream/growth/')) return;
     setSearchParams(prev => {
       const next = new URLSearchParams(prev);
       for (const [key, param] of Object.entries(PARAM_MAP)) {
