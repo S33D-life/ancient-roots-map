@@ -9,7 +9,7 @@
  * `.light` Botanical Parchment tokens, so it reads the same in Dawn or Night
  * without changing the site theme. Nothing here writes.
  */
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, Feather, GitMerge, Leaf, Sprout } from "lucide-react";
 import {
   GROWTH_MATURITY, IMPLEMENTATION_LABEL, MATURITY_LABEL,
@@ -33,7 +33,7 @@ function Section({ n, title, kicker, children, id }: { n: string; title: string;
       <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground">
         <span className="text-primary font-serif mr-2">{n}</span>{kicker}
       </p>
-      <h2 id={id} className="font-serif text-lg md:text-xl mt-1 mb-3 tracking-wide">{title}</h2>
+      <h2 id={id} tabIndex={id === "folio-agent-garden" ? -1 : undefined} className="scroll-mt-24 font-serif text-lg md:text-xl mt-1 mb-3 tracking-wide">{title}</h2>
       {children}
     </section>
   );
@@ -73,7 +73,7 @@ function MaturityStrip({ growth }: { growth: CrownGrowth }) {
       </ol>
       <p className="text-sm text-muted-foreground mt-2">
         Set by {growth.maturitySetBy.by} on {new Date(growth.maturitySetBy.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
-        Maturity describes the growth itself. It is kept apart from build state below.
+        This is the status recorded on that date. Build evidence appears below.
       </p>
     </div>
   );
@@ -125,6 +125,8 @@ function AgentGardenRelationship({ growth, featureName }: { growth: CrownGrowth;
 }
 
 export default function GrowthFolio({ growth, build = servingBuild() }: { growth: CrownGrowth; build?: string | null }) {
+  const { hash } = useLocation();
+  const opener = hash === "#folio-agent-garden" ? "agent-garden" : "folio";
   const taproot = taprootContext(growth);
   const placement = placeBuild(build, growth.releaseLine);
   const open = stillOpen(growth, placement);
@@ -284,7 +286,7 @@ export default function GrowthFolio({ growth, build = servingBuild() }: { growth
         </Section>
 
         <footer className="border-t border-border mt-8 pt-5 flex items-center justify-between gap-3 text-sm">
-          <Link to={ROUTES.GOLDEN_DREAM} className="inline-flex items-center gap-1.5 underline underline-offset-2 decoration-primary/60 hover:text-primary">
+          <Link to={`${ROUTES.GOLDEN_DREAM}#growing`} state={{ growthId: growth.id, opener }} className="inline-flex items-center gap-1.5 underline underline-offset-2 decoration-primary/60 hover:text-primary">
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Return to the Crown
           </Link>
           <Sprout className="h-4 w-4 text-secondary-foreground" aria-hidden />
