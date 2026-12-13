@@ -1,3 +1,4 @@
+import { escapeHtml } from "@/utils/escapeHtml";
 /**
  * useTreeMarkerLayer — Manages the Leaflet MarkerClusterGroup with
  * diff-based updates instead of full destroy/rebuild on every filter change.
@@ -584,15 +585,15 @@ function createClusterIcon(cluster: any, isLineageFocused = false) {
     count >= 5
       ? isMonoSpecies && dominantSpecies
         ? `<span style="position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:8px;font-family:'Cinzel',serif;color:hsl(42,50%,60%);text-shadow:0 1px 3px rgba(0,0,0,0.7);letter-spacing:0.04em;opacity:0.8;">${
-            dominantSpecies[0].length > 14
+            escapeHtml(dominantSpecies[0].length > 14
               ? dominantSpecies[0].slice(0, 12) + "…"
-              : dominantSpecies[0]
+              : dominantSpecies[0])
           }</span>`
         : isMonoLineage && dominantLineage && count >= 8
         ? `<span style="position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:8px;font-family:'Cinzel',serif;color:hsl(42,50%,60%);text-shadow:0 1px 3px rgba(0,0,0,0.7);letter-spacing:0.04em;opacity:0.8;">${
-            dominantLineage[0].length > 14
+            escapeHtml(dominantLineage[0].length > 14
               ? dominantLineage[0].slice(0, 12) + "…"
-              : dominantLineage[0]
+              : dominantLineage[0])
           }</span>`
         : ""
       : "";

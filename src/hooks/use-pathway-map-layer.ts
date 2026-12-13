@@ -1,3 +1,4 @@
+import { escapeHtml } from "@/utils/escapeHtml";
 /**
  * usePathwayMapLayer — renders mycelial pathway threads between groves
  * as organic curved lines on the Leaflet map.
@@ -99,12 +100,12 @@ export function usePathwayMapLayer(
 
       thread.bindPopup(`
         <div style="font-family:serif;min-width:180px;text-align:center;padding:4px 0">
-          <p style="font-size:13px;font-weight:500;margin:0 0 4px">${pathway.suggested_name}</p>
+          <p style="font-size:13px;font-weight:500;margin:0 0 4px">${escapeHtml(pathway.suggested_name ?? "")}</p>
           <p style="font-size:10px;color:#888;margin:0 0 4px">
             ${typeLabel} · ${pathway.distance_km} km
           </p>
-          <p style="font-size:9px;color:#999;margin:0 0 6px">${groveNames}</p>
-          ${pathway.species_common ? `<p style="font-size:9px;color:#888;margin:0 0 6px">🌿 ${pathway.species_common}</p>` : ""}
+          <p style="font-size:9px;color:#999;margin:0 0 6px">${escapeHtml(groveNames ?? "")}</p>
+          ${pathway.species_common ? `<p style="font-size:9px;color:#888;margin:0 0 6px">🌿 ${escapeHtml(pathway.species_common ?? "")}</p>` : ""}
           <a href="/pathways"
              onclick="event.preventDefault();window.dispatchEvent(new CustomEvent('s33d-navigate',{detail:'/pathways'}))"
              style="display:inline-block;padding:3px 10px;border-radius:6px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:10px;text-decoration:none;cursor:pointer">
