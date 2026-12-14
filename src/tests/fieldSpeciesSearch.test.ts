@@ -18,6 +18,11 @@ describe("field species search, without imports or inferred identities", () => {
     expect(speciesCatalogueQueries(common)).toContain(scientific);
     expect(fieldSpeciesSuggestions(scientific).map(s => s.scientific)).toContain(scientific);
   });
+  it.each(["Trojan oak", "Macedonian oak", "Quercus trojana"])("finds the same Trojan oak through %s without inferring a catalogue key", query => {
+    expect(fieldSpeciesSuggestions(query).map(item => item.scientific)).toContain("Quercus trojana");
+    expect(speciesCatalogueQueries(query)).toContain("Quercus trojana");
+    expect(fieldSpeciesChoices(query, []).find(choice => choice.scientificName === "Quercus trojana")?.speciesKey).toBeNull();
+  });
   it("normalises Unicode hyphens, apostrophes, accents and partial names only for comparison", () => {
     expect(speciesSearchKey("  CHÊNE—D’EUROPE  ")).toBe("chene deurope");
     expect(fieldSpeciesSuggestions("chestnut leaved oak")[0].scientific).toBe("Quercus castaneifolia");

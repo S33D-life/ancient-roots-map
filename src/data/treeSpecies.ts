@@ -22,6 +22,7 @@ const TREE_SPECIES: TreeSpecies[] = [
   { common: "Cork Oak", scientific: "Quercus suber", family: "Fagaceae" },
   // Small field fallback; sources and scope recorded in docs/species-discoverability-stage1.md.
   { common: "Chestnut-leaved Oak", scientific: "Quercus castaneifolia", family: "Fagaceae" },
+  { common: "Trojan Oak", scientific: "Quercus trojana", family: "Fagaceae", aliases: ["Macedonian Oak"] },
   { common: "White Oak", scientific: "Quercus alba", family: "Fagaceae" },
   { common: "Live Oak", scientific: "Quercus virginiana", family: "Fagaceae" },
   { common: "Kermes Oak", scientific: "Quercus coccifera", family: "Fagaceae" },

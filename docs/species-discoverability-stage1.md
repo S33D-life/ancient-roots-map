@@ -67,3 +67,5 @@ Runs the real `/add-tree` journey at 390 px and desktop width using **fictional*
 ## Release and rollback
 
 Draft source review only. Merge and frontend publication require separate approval. No SQL, backend deployment, licence-gated imports or data repair is required for this frontend. Roll back by restoring the prior frontend source/build; any **new** tree explicitly mapped by a user retains its existing valid catalogue key. There is no bulk relinking to undo.
+
+The Circle 243 compatibility candidate adds the neutral local hint Trojan Oak / Macedonian Oak (Quercus trojana). It does not assign a catalogue key offline or link an existing individual. [Royal Botanic Gardens, Kew](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:296857-1/general-information) · [Cambridge University Botanic Garden](https://www.botanic.cam.ac.uk/meet-the-trojan-oak-an-oak-with-fluffy-acorns/).

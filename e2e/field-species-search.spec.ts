@@ -5,10 +5,10 @@ test.use({ serviceWorkers: "block", hasTouch: true });
 const examples = [
   ["Common Walnut", "Juglans regia"], ["Chestnut-leaved Oak", "Quercus castaneifolia"],
   ["European Hop-Hornbeam", "Ostrya carpinifolia"], ["Wollemi Pine", "Wollemia nobilis"],
-  ["Cork Oak", "Quercus suber"], ["Argan", "Argania spinosa"], ["Sausage Tree", "Kigelia africana"],
+  ["Cork Oak", "Quercus suber"], ["Argan", "Argania spinosa"], ["Sausage Tree", "Kigelia africana"], ["Trojan Oak", "Quercus trojana"],
 ];
 
-for (const width of [390, 1280]) test(`field mapping at ${width}px: seven Cambridge names, ambiguity, offline and broad identification`, async ({ page }, testInfo) => {
+for (const width of [390, 1280]) test(`field mapping at ${width}px: eight Cambridge taxa, ambiguity, offline and broad identification`, async ({ page }, testInfo) => {
   await page.setViewportSize({ width, height: 844 });
   let unavailable = false;
   let treeWrites = 0;
@@ -43,6 +43,10 @@ for (const width of [390, 1280]) test(`field mapping at ${width}px: seven Cambri
     await expect(input).toHaveAttribute("aria-expanded", "false");
     await expect(input).toBeFocused();
   }
+  await input.fill("Macedonian oak");
+  const trojan = page.getByRole("option").filter({ hasText: "Quercus trojana" });
+  await expect(trojan).toHaveCount(1);
+  await expect(trojan).not.toContainText("Local suggestion");
   await input.fill("Oak");
   await expect.poll(() => page.getByRole("option").count()).toBeGreaterThan(1);
   await expect(input).toHaveValue("Oak");
