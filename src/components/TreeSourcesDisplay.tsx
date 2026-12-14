@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BookOpen, ExternalLink, ChevronDown, Shield, Clock } from "lucide-react";
+import { safeTreeSourceUrl } from "@/lib/treeSourceUrl";
 import type { TreeSource } from "@/hooks/use-tree-sources";
 
 const SOURCE_TYPE_LABELS: Record<string, string> = {
@@ -20,14 +21,15 @@ interface Props {
   pending: TreeSource[];
   loading: boolean;
   onContribute: () => void;
+  contributeButtonId: string;
   showContributeButton?: boolean;
 }
 
-export default function TreeSourcesDisplay({ verified, pending, loading, onContribute, showContributeButton = true }: Props) {
+export default function TreeSourcesDisplay({ verified, pending, loading, onContribute, contributeButtonId, showContributeButton = true }: Props) {
   const [showPending, setShowPending] = useState(false);
   const total = verified.length + pending.length;
 
-  if (loading) return null;
+  if (loading && !showContributeButton) return null;
   if (total === 0 && !showContributeButton) return null;
 
   return (
@@ -41,7 +43,7 @@ export default function TreeSourcesDisplay({ verified, pending, loading, onContr
         <div className="flex items-center gap-2">
           <BookOpen className="h-4 w-4 text-primary/70" />
           <h3 className="text-lg font-serif text-primary tracking-widest uppercase">Sources</h3>
-          {total > 0 && (
+          {!loading && total > 0 && (
             <Badge variant="outline" className="text-[10px] font-mono px-1.5">
               {verified.length} verified
             </Badge>
@@ -54,7 +56,7 @@ export default function TreeSourcesDisplay({ verified, pending, loading, onContr
       </div>
 
       {/* Verified sources */}
-      {verified.length > 0 && (
+      {!loading && verified.length > 0 && (
         <div className="space-y-2 mb-4">
           {verified.map((s) => (
             <SourceCard key={s.id} source={s} />
@@ -63,7 +65,7 @@ export default function TreeSourcesDisplay({ verified, pending, loading, onContr
       )}
 
       {/* Pending toggle */}
-      {pending.length > 0 && (
+      {!loading && pending.length > 0 && (
         <div className="mb-4">
           <button
             onClick={() => setShowPending(!showPending)}
@@ -87,6 +89,7 @@ export default function TreeSourcesDisplay({ verified, pending, loading, onContr
         <Button
           variant="outline"
           size="sm"
+          id={contributeButtonId}
           onClick={onContribute}
           className="font-serif text-xs tracking-wider gap-1.5 border-primary/20 hover:border-primary/40 hover:bg-primary/5 text-muted-foreground hover:text-foreground"
         >
@@ -105,6 +108,7 @@ export default function TreeSourcesDisplay({ verified, pending, loading, onContr
 }
 
 function SourceCard({ source, isPending }: { source: TreeSource; isPending?: boolean }) {
+  const sourceUrl = safeTreeSourceUrl(source.url);
   return (
     <div
       className={`flex items-start gap-3 p-3 rounded-lg border transition-colors ${
@@ -143,13 +147,13 @@ function SourceCard({ source, isPending }: { source: TreeSource; isPending?: boo
           </p>
         )}
       </div>
-      {source.url && (
+      {sourceUrl && (
         <a
-          href={source.url}
+          href={sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="shrink-0 text-primary/60 hover:text-primary transition-colors"
-          title="Open source"
+          aria-label={`Open source: ${source.source_title}`}
         >
           <ExternalLink className="h-3.5 w-3.5" />
         </a>

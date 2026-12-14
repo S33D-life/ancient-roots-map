@@ -25,6 +25,8 @@ const STATUS_COLORS: Record<string, string> = {
   clarification_needed: "bg-blue-500/10 text-blue-600 border-blue-500/20",
 };
 
+import { safeTreeSourceUrl } from "@/lib/treeSourceUrl";
+
 const SOURCE_TYPE_LABELS: Record<string, string> = {
   academic_paper: "Academic Paper",
   government_database: "Government Database",
@@ -77,25 +79,23 @@ export default function SourceReviewPanel() {
     if (!reviewSource) return;
     setSaving(true);
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { toast.error("Not authenticated"); setSaving(false); return; }
-
     const newStatus =
       reviewAction === "verify" ? "verified" :
       reviewAction === "reject" ? "rejected" : "clarification_needed";
 
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("tree_sources")
       .update({
         verification_status: newStatus,
-        verified_by: user.id,
-        verified_at: new Date().toISOString(),
         verification_notes: reviewNote.trim() || null,
-      } as any)
-      .eq("id", reviewSource.id);
+      })
+      .eq("id", reviewSource.id)
+      .eq("verification_status", reviewSource.verification_status)
+      .select("id")
+      .maybeSingle();
 
-    if (error) {
-      toast.error("Failed to update source");
+    if (error || !data) {
+      toast.error("Could not review this source. Check your access or refresh its status.");
       setSaving(false);
       return;
     }
@@ -200,8 +200,8 @@ export default function SourceReviewPanel() {
                     <div className="flex items-center gap-3 mt-1 text-[10px] text-muted-foreground/60 font-serif">
                       {source.contributor_name && <span>By {source.contributor_name}</span>}
                       <span>{new Date(source.submitted_at).toLocaleDateString()}</span>
-                      {source.url && (
-                        <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-primary/60 hover:text-primary inline-flex items-center gap-0.5">
+                      {safeTreeSourceUrl(source.url) && (
+                        <a href={safeTreeSourceUrl(source.url) ?? undefined} target="_blank" rel="noopener noreferrer" className="text-primary/60 hover:text-primary inline-flex items-center gap-0.5">
                           <ExternalLink className="h-3 w-3" /> Link
                         </a>
                       )}
@@ -247,7 +247,7 @@ export default function SourceReviewPanel() {
             <div className="p-3 rounded-lg bg-secondary/20 border border-border/30">
               <p className="font-serif text-sm">{reviewSource?.source_title}</p>
               {reviewSource?.url && (
-                <a href={reviewSource.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary/60 hover:text-primary font-serif">
+                <a href={safeTreeSourceUrl(reviewSource.url) ?? undefined} target="_blank" rel="noopener noreferrer" className="text-xs text-primary/60 hover:text-primary font-serif">
                   {reviewSource.url}
                 </a>
               )}

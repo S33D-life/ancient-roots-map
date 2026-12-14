@@ -1282,6 +1282,7 @@ const TreeDetailPage = () => {
                     verified={verifiedSources}
                     pending={pendingSources}
                     loading={sourcesLoading}
+                    contributeButtonId={`contribute-source-${id}`}
                     onContribute={() => setContributeSourceOpen(true)}
                   />
 
@@ -1926,6 +1927,7 @@ const TreeDetailPage = () => {
         onOpenChange={setContributeSourceOpen}
         treeId={id!}
         treeName={tree?.name || ""}
+        returnFocusId={`contribute-source-${id}`}
         onSourceAdded={refetchSources}
       />
 
