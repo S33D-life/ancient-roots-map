@@ -20,6 +20,9 @@ const TREE_SPECIES: TreeSpecies[] = [
   { common: "Turkey Oak", scientific: "Quercus cerris", family: "Fagaceae" },
   { common: "Red Oak", scientific: "Quercus rubra", family: "Fagaceae", aliases: ["Northern Red Oak"] },
   { common: "Cork Oak", scientific: "Quercus suber", family: "Fagaceae" },
+  // Small field fallback; sources and scope recorded in docs/species-discoverability-stage1.md.
+  { common: "Chestnut-leaved Oak", scientific: "Quercus castaneifolia", family: "Fagaceae" },
+  { common: "Trojan Oak", scientific: "Quercus trojana", family: "Fagaceae", aliases: ["Macedonian Oak"] },
   { common: "White Oak", scientific: "Quercus alba", family: "Fagaceae" },
   { common: "Live Oak", scientific: "Quercus virginiana", family: "Fagaceae" },
   { common: "Kermes Oak", scientific: "Quercus coccifera", family: "Fagaceae" },
@@ -159,7 +162,7 @@ const TREE_SPECIES: TreeSpecies[] = [
 
   // ── Hornbeam ──
   { common: "Common Hornbeam", scientific: "Carpinus betulus", family: "Betulaceae" },
-  { common: "Hop Hornbeam", scientific: "Ostrya carpinifolia", family: "Betulaceae" },
+  { common: "Hop Hornbeam", scientific: "Ostrya carpinifolia", family: "Betulaceae", aliases: ["European Hop-Hornbeam"] },
 
   // ── Plane ──
   { common: "London Plane", scientific: "Platanus × acerifolia", family: "Platanaceae" },
@@ -179,7 +182,8 @@ const TREE_SPECIES: TreeSpecies[] = [
   { common: "Juniper", scientific: "Juniperus communis", family: "Cupressaceae" },
   { common: "Ivy", scientific: "Hedera helix", family: "Araliaceae" },
   { common: "Medlar", scientific: "Mespilus germanica", family: "Rosaceae" },
-  { common: "Mulberry", scientific: "Morus nigra", family: "Moraceae", aliases: ["Black Mulberry"] },
+  { common: "Black Mulberry", scientific: "Morus nigra", family: "Moraceae" },
+  { common: "White Mulberry", scientific: "Morus alba", family: "Moraceae" },
   { common: "Fig", scientific: "Ficus carica", family: "Moraceae", aliases: ["Common Fig"] },
   { common: "Guelder Rose", scientific: "Viburnum opulus", family: "Adoxaceae" },
   { common: "Wayfaring Tree", scientific: "Viburnum lantana", family: "Adoxaceae" },
@@ -226,6 +230,8 @@ const TREE_SPECIES: TreeSpecies[] = [
   { common: "Kapok", scientific: "Ceiba pentandra", family: "Malvaceae", aliases: ["Ceiba"] },
   { common: "Moringa", scientific: "Moringa oleifera", family: "Moringaceae", aliases: ["Drumstick Tree"] },
   { common: "Argan", scientific: "Argania spinosa", family: "Sapotaceae" },
+  { common: "Wollemi Pine", scientific: "Wollemia nobilis", family: "Araucariaceae" },
+  { common: "Sausage Tree", scientific: "Kigelia africana", family: "Bignoniaceae" },
   { common: "Frankincense", scientific: "Boswellia sacra", family: "Burseraceae" },
   { common: "Myrrh", scientific: "Commiphora myrrha", family: "Burseraceae" },
 
@@ -313,7 +319,14 @@ for (const sp of TREE_SPECIES) {
 }
 
 export function getFamilyForSpecies(speciesName: string): string | undefined {
+  // Broad learning context, not a determination of an individual tree's species.
+  if (isBroadMulberryName(speciesName)) return "Moraceae";
   return familyMap.get(speciesName.toLowerCase());
+}
+
+/** Unqualified labels must never resolve to one of the several Morus species. */
+export function isBroadMulberryName(input: string): boolean {
+  return ["mulberry", "mulberries", "morus"].includes(input.toLowerCase().trim());
 }
 
 /** Get all unique families from the database, sorted alphabetically. */
@@ -329,6 +342,7 @@ export function getAllFamilies(): string[] {
  */
 export function matchSpecies(input: string): TreeSpecies | undefined {
   if (!input) return undefined;
+  if (isBroadMulberryName(input)) return undefined;
   const q = input.toLowerCase().trim();
 
   // Exact match on common name or alias
@@ -337,9 +351,14 @@ export function matchSpecies(input: string): TreeSpecies | undefined {
     if (sp.aliases?.some(a => a.toLowerCase() === q)) return sp;
   }
   // Exact match on scientific name
+  // These two documented binomials may include Linnaeus's author abbreviation.
+  const scientificQuery = q.replace(/^(morus (?:alba|nigra)) l\.?$/, "$1");
   for (const sp of TREE_SPECIES) {
-    if (sp.scientific.toLowerCase() === q) return sp;
+    if (sp.scientific.toLowerCase() === scientificQuery) return sp;
   }
+  // A qualified/unknown mulberry, hybrid or cultivar is not a substring match.
+  // Exact documented names above still work; uncertain wording stays verbatim.
+  if (/\bmulberr(?:y|ies)\b|\bmorus\b/.test(q)) return undefined;
   // Partial: input is a substring of common name or vice versa
   for (const sp of TREE_SPECIES) {
     const c = sp.common.toLowerCase();
