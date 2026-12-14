@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Loader2, BookOpen, AlertCircle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { safeTreeSourceUrl } from "@/lib/treeSourceUrl";
 
 const SOURCE_TYPES = [
   { value: "academic_paper", label: "Academic Paper" },
@@ -31,8 +32,8 @@ const sourceSchema = z.object({
   source_title: z.string().trim().min(1, "Title is required").max(500, "Title too long (max 500)"),
   source_type: z.string().min(1, "Select a source type"),
   url: z.string().trim().max(2000, "URL too long").refine(
-    (v) => !v || /^https?:\/\/.+/.test(v),
-    "Must be a valid URL starting with http:// or https://"
+    (v) => !v || safeTreeSourceUrl(v) !== null,
+    "Enter a public HTTP(S) URL without sign-in credentials or access tokens"
   ).optional().or(z.literal("")),
   description: z.string().trim().max(2000, "Description too long (max 2000)").optional().or(z.literal("")),
   contributor_name: z.string().trim().max(200).optional().or(z.literal("")),
@@ -48,16 +49,16 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   treeId: string;
   treeName: string;
-  researchTreeId?: string;
+  returnFocusId: string;
   onSourceAdded?: () => void;
 }
 
 export default function ContributeSourceModal({
-  open, onOpenChange, treeId, treeName, researchTreeId, onSourceAdded,
+  open, onOpenChange, treeId, treeName, returnFocusId, onSourceAdded,
 }: Props) {
   const [form, setForm] = useState({
     source_title: "",
-    source_type: "",
+    source_type: "other",
     url: "",
     description: "",
     contributor_name: "",
@@ -66,8 +67,7 @@ export default function ContributeSourceModal({
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [duplicateWarning, setDuplicateWarning] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [receiptId, setReceiptId] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -77,23 +77,18 @@ export default function ContributeSourceModal({
   // Reset on open
   useEffect(() => {
     if (open) {
-      setForm({ source_title: "", source_type: "", url: "", description: "", contributor_name: "", contributor_email: "", confirmed: false });
+      setForm({ source_title: "", source_type: "other", url: "", description: "", contributor_name: "", contributor_email: "", confirmed: false });
       setErrors({});
-      setSubmitted(false);
-      setDuplicateWarning(false);
+      setReceiptId(null);
     }
   }, [open]);
 
-  // Duplicate detection on URL blur
-  const checkDuplicate = async () => {
-    if (!form.url.trim()) { setDuplicateWarning(false); return; }
-    const { data } = await supabase
-      .from("tree_sources")
-      .select("id")
-      .eq("tree_id", treeId)
-      .eq("url", form.url.trim())
-      .limit(1);
-    setDuplicateWarning(!!(data && data.length > 0));
+  const restoreSourceFocus = (event: Event) => {
+    const button = document.getElementById(returnFocusId);
+    if (button) {
+      event.preventDefault();
+      button.focus();
+    }
   };
 
   const handleSubmit = async () => {
@@ -115,26 +110,27 @@ export default function ContributeSourceModal({
     }
 
     setSubmitting(true);
-    const { error } = await supabase.from("tree_sources").insert({
+    const { data, error } = await supabase.from("tree_sources").insert({
       tree_id: treeId,
-      research_tree_id: researchTreeId || null,
       source_title: form.source_title.trim(),
       source_type: form.source_type,
       url: form.url.trim() || null,
       description: form.description.trim() || null,
       contributor_name: form.contributor_name.trim() || null,
       contributor_email: form.contributor_email.trim() || null,
-      submitted_by: userId,
-    } as any);
+    }).select("id, verification_status").single();
 
     setSubmitting(false);
     if (error) {
-      toast.error("Failed to submit source. Please try again.");
-      console.error("Source submission error:", error);
+      toast.error(error.code === "23505" ? "This link is already attached to this tree." : "Could not submit this source. Check your access and link, then try again.");
+      return;
+    }
+    if (!data?.id || data.verification_status !== "pending") {
+      toast.error("The submission could not be confirmed. Check your Sources list before retrying.");
       return;
     }
 
-    setSubmitted(true);
+    setReceiptId(data.id);
     onSourceAdded?.();
     toast.success("Source submitted for review. Thank you!");
   };
@@ -142,22 +138,20 @@ export default function ContributeSourceModal({
   const setField = (key: string, value: string | boolean) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
-  if (submitted) {
+  if (receiptId) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent onCloseAutoFocus={restoreSourceFocus} className="sm:max-w-md">
           <div className="flex flex-col items-center gap-4 py-8 text-center">
             <CheckCircle2 className="h-12 w-12 text-primary" />
-            <h3 className="text-xl font-serif text-primary">Source Submitted</h3>
-            <p className="text-sm text-muted-foreground font-serif max-w-xs">
+            <DialogTitle className="text-xl font-serif text-primary">Source submitted</DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground font-serif max-w-xs">
               Your source for <strong>{treeName}</strong> has been submitted for review.
-              A curator will verify it shortly.
-            </p>
-            <p className="text-xs text-muted-foreground/60 font-serif">
-              Verified sources earn S33D Hearts.
-            </p>
+              It is pending curator review.
+            </DialogDescription>
+            <p className="text-xs text-muted-foreground break-all">Receipt: <code>{receiptId}</code></p>
             <Button onClick={() => onOpenChange(false)} className="font-serif mt-2">
-              Close
+              Return to Sources
             </Button>
           </div>
         </DialogContent>
@@ -167,7 +161,7 @@ export default function ContributeSourceModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent onCloseAutoFocus={restoreSourceFocus} className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-primary" />
@@ -175,9 +169,9 @@ export default function ContributeSourceModal({
               Contribute a Source
             </DialogTitle>
           </div>
-          <p className="text-sm text-muted-foreground font-serif mt-1">
-            Help strengthen the roots of this record.
-          </p>
+          <DialogDescription className="mt-1 font-serif">
+            Share a source about this tree for curator review.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
@@ -201,9 +195,9 @@ export default function ContributeSourceModal({
 
           {/* Source Type */}
           <div className="space-y-1.5">
-            <Label className="font-serif text-sm">Source Type *</Label>
+            <Label htmlFor="tree-source-type" className="font-serif text-sm">Source Type *</Label>
             <Select value={form.source_type} onValueChange={(v) => setField("source_type", v)}>
-              <SelectTrigger className="font-serif text-sm">
+              <SelectTrigger id="tree-source-type" className="font-serif text-sm">
                 <SelectValue placeholder="Select type…" />
               </SelectTrigger>
               <SelectContent>
@@ -229,15 +223,9 @@ export default function ContributeSourceModal({
               placeholder="https://..."
               value={form.url}
               onChange={(e) => setField("url", e.target.value)}
-              onBlur={checkDuplicate}
               className="font-serif text-sm"
               maxLength={2000}
             />
-            {duplicateWarning && (
-              <p className="text-xs text-amber-500 flex items-center gap-1 font-serif">
-                <AlertCircle className="h-3 w-3" /> This source may already be listed.
-              </p>
-            )}
             {errors.url && (
               <p className="text-xs text-destructive flex items-center gap-1">
                 <AlertCircle className="h-3 w-3" /> {errors.url}
@@ -302,7 +290,7 @@ export default function ContributeSourceModal({
               className="mt-0.5"
             />
             <Label htmlFor="confirm" className="font-serif text-xs text-muted-foreground leading-relaxed cursor-pointer">
-              I confirm this information is accurate to the best of my knowledge.
+              I confirm this information is accurate to the best of my knowledge and I can share this source for review.
             </Label>
           </div>
           {errors.confirmed && (
