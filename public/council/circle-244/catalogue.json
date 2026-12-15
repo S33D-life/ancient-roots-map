@@ -17,9 +17,9 @@
       "order": 1,
       "artwork": "/council/circle-244/nokuphila-front.webp",
       "width": 1152,
-      "height": 768,
-      "sha256": "f52a37f4daf2f33c504d3bc0e45c120165d708975dcdaf43fcb49c253548b0d8",
-      "alt": "Nokuphila · Kinship and care, lettered in the cherry frame.",
+      "height": 864,
+      "sha256": "00435277f3036fada2b69e5967966a4335af563ee50d33189b199694f11be0d8",
+      "alt": "Illustration of Nokuphila, the Ubuntu Tree, beneath a rainbow in a cherry-blossom frame.",
       "learningNote": "Nokuphila’s botanical determination remains provisional.",
       "reverse": {
         "artwork": "/council/circle-244/nokuphila.webp",
@@ -33,9 +33,8 @@
         "privateReview": false,
         "bytes": 346388
       },
-      "bytes": 157736,
-      "artStatus": "REFLECTION_FOLIO",
-      "frontReflection": "What relationship would you like to tend more carefully?"
+      "bytes": 450362,
+      "artStatus": "ILLUSTRATED"
     },
     {
       "id": "c244-japanese-cherry",
@@ -99,9 +98,9 @@
       "order": 4,
       "artwork": "/council/circle-244/hopi-rainbow-corn-front.webp",
       "width": 1152,
-      "height": 768,
-      "sha256": "bb4e501b647464f4774e5c2788726ffbfd81072d72ce58f6d1b949889f3aa86b",
-      "alt": "Hopi Rainbow Corn · Seeds across generations, lettered in the cherry frame.",
+      "height": 864,
+      "sha256": "7c5e9bbe80b58ef56f1f1f35b856ae94ef629eb6ce268c9b8060765af2a4200d",
+      "alt": "Illustration of ears of multicoloured corn, with a kernel inset and a rainbow.",
       "learningNote": "The exact seed lineage and attribution remain unconfirmed.",
       "reverse": {
         "artwork": "/council/circle-244/hopi-rainbow-corn.webp",
@@ -115,9 +114,8 @@
         "privateReview": false,
         "bytes": 340958
       },
-      "bytes": 158702,
-      "artStatus": "REFLECTION_FOLIO",
-      "frontReflection": "Whose care lets a seed reach another generation?"
+      "bytes": 404146,
+      "artStatus": "ILLUSTRATED"
     },
     {
       "id": "c244-chestnut-leaved-oak",
@@ -236,9 +234,9 @@
       "author": "Ken Carey",
       "artwork": "/council/circle-244/return-of-the-bird-tribes-front.webp",
       "width": 1152,
-      "height": 768,
-      "sha256": "66146e17ed2b52806102661904871f1e764204f6eedc1125deca829cd63dc8ef",
-      "alt": "Return of the Bird Tribes · Stories of belonging, lettered in the cherry frame.",
+      "height": 864,
+      "sha256": "37a334ceccb2282a9a84cb79c6de136cc695b7d9e7e96e8cd04de6a0749adfe3",
+      "alt": "Illustration for Return of the Bird Tribes by Ken Carey, with birds rising from a book among cherry blossoms.",
       "learningNote": "Ken Carey’s visionary work offers a reflection on perspective and belonging.",
       "reverse": {
         "artwork": "/council/circle-244/return-of-the-bird-tribes.webp",
@@ -252,9 +250,8 @@
         "privateReview": false,
         "bytes": 345764
       },
-      "bytes": 159184,
-      "artStatus": "REFLECTION_FOLIO",
-      "frontReflection": "What story helps you think about belonging with greater care?"
+      "bytes": 412958,
+      "artStatus": "ILLUSTRATED"
     },
     {
       "id": "c244-peacock",
