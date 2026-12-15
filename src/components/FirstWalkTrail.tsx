@@ -1,38 +1,112 @@
 /**
  * FirstWalkTrail — a minimal 3-step onboarding widget.
  *
- * Appears as a floating strip on the homepage for new users.
+ * Appears as a floating strip for new users.
  * Steps: Visit Map → Explore a Tree → Contribute (add tree or offering).
- * Auto-completes steps as the user navigates. Dismissible.
+ * Auto-completes steps as the user navigates.
+ *
+ * The guide must never obstruct the journey:
+ *  • it steps aside while any dialog, drawer, sheet or focus flow is open
+ *    (UIFlowContext), on the Add Tree route, and while the wanderer is
+ *    typing (so the mobile keyboard never pushes it over a form);
+ *  • it can be minimised to a small pill (reversible) or closed (permanent),
+ *    each with a full-size, labelled touch target.
+ * Stepping aside never touches the underlying form, so unfinished
+ * contributions are left exactly as they were.
  */
+import { useEffect, useReducer } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuietMode } from "@/contexts/QuietModeContext";
+import { useUIFlow } from "@/contexts/UIFlowContext";
 import { Link, useLocation } from "react-router-dom";
-import { MapPin, TreeDeciduous, Gift, Check, X, ChevronRight } from "lucide-react";
+import { MapPin, TreeDeciduous, Gift, Check, X, ChevronRight, ChevronDown, Footprints } from "lucide-react";
 import { useFirstWalk, type WalkStep } from "@/hooks/use-first-walk";
+import { ROUTES } from "@/lib/routes";
 
 const STEP_META: Record<WalkStep, { icon: typeof MapPin; label: string; hint: string; to: string }> = {
-  "visit-map":    { icon: MapPin,        label: "Visit the Map",     hint: "Discover ancient trees worldwide",  to: "/map" },
-  "explore-tree": { icon: TreeDeciduous, label: "Explore a Tree",    hint: "Tap any marker to meet a tree",     to: "/map" },
-  "contribute":   { icon: Gift,          label: "Contribute",        hint: "Add a tree or leave an offering",   to: "/add-tree" },
+  "visit-map":    { icon: MapPin,        label: "Visit the Map",     hint: "Discover ancient trees worldwide",  to: ROUTES.MAP },
+  "explore-tree": { icon: TreeDeciduous, label: "Explore a Tree",    hint: "Tap any marker to meet a tree",     to: ROUTES.MAP },
+  "contribute":   { icon: Gift,          label: "Contribute",        hint: "Add a tree or leave an offering",   to: ROUTES.ADD_TREE },
 };
 
+/** Routes where the trail must not appear: sign-in flows and focused contribution. */
+const QUIET_ROUTE_PREFIXES = ["/auth", "/reset-password", "/welcome", "/~oauth", ROUTES.ADD_TREE];
+
+const EDITABLE_SELECTOR =
+  'textarea, select, [contenteditable=""], [contenteditable="true"], ' +
+  'input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"])' +
+  ':not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="image"]):not([type="hidden"])';
+
+/** True while a text field has focus — on phones this is when the soft keyboard is up. */
+function isEditableElement(el: Element | null): boolean {
+  return !!el && typeof el.matches === "function" && el.matches(EDITABLE_SELECTOR);
+}
+
+/**
+ * Re-renders on focus changes and reports whether a text field is focused.
+ * The answer is read at render time rather than stored, because removing a
+ * focused field (e.g. a dialog closing) fires no focusout in most browsers;
+ * any later re-render (such as the flow gate reopening) then reads the truth.
+ */
+function useIsEditing(): boolean {
+  const [, bump] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    let frame = 0;
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      // Re-read after focus settles so moving between fields doesn't flicker the trail.
+      frame = requestAnimationFrame(bump);
+    };
+    document.addEventListener("focusin", sync);
+    document.addEventListener("focusout", sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("focusin", sync);
+      document.removeEventListener("focusout", sync);
+    };
+  }, []);
+  return typeof document !== "undefined" && isEditableElement(document.activeElement);
+}
+
 const FirstWalkTrail = () => {
-  const { steps, completed, finished, dismissed, dismiss, currentIndex } = useFirstWalk();
+  const { steps, completed, finished, dismissed, dismiss, minimised, setMinimised, currentIndex } = useFirstWalk();
   const { showOnboardingNudges } = useQuietMode();
+  const { popupsAllowed } = useUIFlow();
+  const editing = useIsEditing();
   const location = useLocation();
 
-  // Hide entirely during auth flows so the widget doesn't compete with sign-in / verification UI.
-  const onAuthRoute =
-    location.pathname.startsWith("/auth") ||
-    location.pathname.startsWith("/reset-password") ||
-    location.pathname.startsWith("/welcome") ||
-    location.pathname.startsWith("/~oauth");
+  const onQuietRoute = QUIET_ROUTE_PREFIXES.some((prefix) => location.pathname.startsWith(prefix));
 
-  // Don't render if finished, dismissed, on auth route, or nudges disabled
-  if (finished || dismissed || onAuthRoute || !showOnboardingNudges) return null;
+  // Never render over the journey: finished, closed, quiet route, nudges off,
+  // a dialog / focus flow is open, or the wanderer is typing.
+  if (finished || dismissed || onQuietRoute || !showOnboardingNudges || !popupsAllowed || editing) return null;
 
   const progress = completed.size;
+
+  if (minimised) {
+    return (
+      <div
+        data-testid="first-walk-minimised"
+        className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] md:bottom-6 left-4 z-[55]"
+      >
+        <button
+          type="button"
+          onClick={() => setMinimised(false)}
+          aria-expanded={false}
+          aria-label={`Open Your First Walk, ${progress} of ${steps.length} steps walked`}
+          className="flex items-center gap-2 min-h-11 px-3.5 rounded-full border backdrop-blur-md shadow-lg text-xs font-serif text-foreground/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          style={{
+            background: "hsl(var(--card) / 0.92)",
+            borderColor: "hsl(var(--primary) / 0.25)",
+          }}
+        >
+          <Footprints className="w-3.5 h-3.5 text-primary" aria-hidden />
+          <span>First Walk</span>
+          <span className="text-[10px] font-sans text-primary">{progress}/{steps.length}</span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <AnimatePresence>
@@ -41,6 +115,10 @@ const FirstWalkTrail = () => {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 16 }}
         transition={{ duration: 0.5, delay: 1.5 }}
+        id="first-walk-trail"
+        role="region"
+        aria-label="Your First Walk"
+        data-testid="first-walk-trail"
         className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:w-80 z-[55]"
       >
         <div
@@ -51,7 +129,7 @@ const FirstWalkTrail = () => {
           }}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 pt-3 pb-1">
+          <div className="flex items-center justify-between pl-4 pr-1 pt-1">
             <div className="flex items-center gap-2">
               <span className="text-xs font-serif text-foreground/80">Your First Walk</span>
               <span
@@ -64,13 +142,28 @@ const FirstWalkTrail = () => {
                 {progress}/{steps.length}
               </span>
             </div>
-            <button
-              onClick={dismiss}
-              className="p-1 rounded-full text-muted-foreground/40 hover:text-foreground transition-colors"
-              aria-label="Dismiss trail"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={() => setMinimised(true)}
+                aria-expanded={true}
+                aria-controls="first-walk-trail"
+                className="w-11 h-11 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Minimise Your First Walk"
+                title="Minimise"
+              >
+                <ChevronDown className="w-4 h-4" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={dismiss}
+                className="w-11 h-11 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Close Your First Walk"
+                title="Close"
+              >
+                <X className="w-4 h-4" aria-hidden />
+              </button>
+            </div>
           </div>
 
           {/* Progress bar */}
