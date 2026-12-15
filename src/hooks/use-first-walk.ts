@@ -8,6 +8,9 @@
  *
  * Progress persists in localStorage. After all 3 steps the trail
  * is marked complete and the widget hides permanently.
+ *
+ * The wanderer may also minimise the trail to a small pill (reversible)
+ * or close it (permanent). Both choices persist across visits.
  */
 import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
@@ -27,6 +30,10 @@ export interface FirstWalkState {
   complete: (step: WalkStep) => void;
   /** Permanently hide the widget */
   dismiss: () => void;
+  /** Has the user folded the trail down to its compact pill? */
+  minimised: boolean;
+  /** Fold the trail to its compact pill, or open it again */
+  setMinimised: (minimised: boolean) => void;
   /** Current (first incomplete) step index, or -1 */
   currentIndex: number;
 }
@@ -36,13 +43,18 @@ const STORAGE_KEY = "s33d_first_walk";
 interface Stored {
   completed: WalkStep[];
   dismissed?: boolean;
+  minimised?: boolean;
 }
 
 function read(): Stored {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { completed: [] };
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw) as Partial<Stored> | null;
+    return {
+      ...parsed,
+      completed: Array.isArray(parsed?.completed) ? parsed.completed : [],
+    };
   } catch {
     return { completed: [] };
   }
@@ -61,6 +73,7 @@ export function useFirstWalk(): FirstWalkState {
   const completed = new Set(stored.completed);
   const finished = ALL_STEPS.every((s) => completed.has(s));
   const dismissed = stored.dismissed === true;
+  const minimised = stored.minimised === true;
 
   const complete = useCallback((step: WalkStep) => {
     setStored((prev) => {
@@ -81,6 +94,15 @@ export function useFirstWalk(): FirstWalkState {
   const dismiss = useCallback(() => {
     setStored((prev) => {
       const next = { ...prev, dismissed: true };
+      write(next);
+      return next;
+    });
+  }, []);
+
+  const setMinimised = useCallback((value: boolean) => {
+    setStored((prev) => {
+      if ((prev.minimised === true) === value) return prev;
+      const next = { ...prev, minimised: value };
       write(next);
       return next;
     });
@@ -116,6 +138,8 @@ export function useFirstWalk(): FirstWalkState {
     dismissed,
     complete,
     dismiss,
+    minimised,
+    setMinimised,
     currentIndex,
   };
 }
