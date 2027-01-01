@@ -16,7 +16,7 @@ async function renderReview() {
   customElements.define('circle-244-preview-frame', Circle244PreviewFrame);
   document.querySelector('#question').textContent = question || 'Weekly inquiry awaiting curatorial approval.';
   document.querySelector('#notice').textContent =
-    'Explore seven portraits and three reflection folios. Turn any frame for its learning folio and readable transcript.';
+    'Explore all ten illustrated companions. Turn any frame for its learning folio and readable transcript.';
   const list = document.querySelector('#companions');
   for (const companion of companions) {
     const item = document.createElement('li');

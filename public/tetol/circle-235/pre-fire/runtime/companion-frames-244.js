@@ -18,6 +18,9 @@ export async function installCompanionFrames(D) {
   D.council.circles[244] = {node:'c244', number:244, status:'open', companions:companions.map((item, index) => {
     D.nodes[item.id] = {...D.nodes.yewc233, name:item.label, sub:item.kind, circle:244, parent:'croom',
       purpose:'Circle 244 companion', actions:[], relations:[], lives:[]};
+    if ([1, 4, 9].includes(item.order)) {
+      Object.assign(D.nodes[item.id], {part:item.kind, practical:item.alt});
+    }
     return {id:item.id, kind:item.kind, seat:Math.PI/2+index*Math.PI/5,
       repr:{form:'circleFrame', artwork:item.artwork, width:item.width, height:item.height, frameFamily:'japanese-cherry'}};
   })};
