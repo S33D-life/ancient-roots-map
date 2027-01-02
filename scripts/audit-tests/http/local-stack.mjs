@@ -154,7 +154,10 @@ import_map = "./functions/offering-media/deno.json"
  return ctx;
 }
 
-async function run(){let ctx;try{ctx=await start();await (await import('./grove.mjs')).runGrove(ctx);if(existsSync(join(repo,'scripts/audit-tests/http/founding.mjs')))await(await import('./founding.mjs')).runFounding(ctx);assert.equal(ctx.blocked.length,0,'Unexpected nonlocal request attempt');ctx.receipt.results=ctx.results;ctx.receipt.localRequests=ctx.requests.length;ctx.receipt.nonlocalRequests=0;writeFileSync(join(reportDir,'acceptance.json'),JSON.stringify(ctx.receipt,null,2)+'\n');if(ctx.results.some(r=>r.status!=='PASS'))process.exitCode=1;}catch(e){console.error('FAIL isolated setup: '+redact(e.message));if(ctx)writeFileSync(join(reportDir,'acceptance.json'),JSON.stringify({...ctx.receipt,results:ctx.results,setupFailure:redact(e.message)},null,2)+'\n');process.exitCode=1;}finally{if(ctx){ctx.edge.kill('SIGTERM');await ctx.db.end({timeout:2});}await cleanup();}}
+async function run(){let ctx;try{ctx=await start();await (await import('./grove.mjs')).runGrove(ctx);
+ const {account,photo}=await import('./grove.mjs');
+ await (await import('../../../review/field/ci-hook.mjs')).runField(ctx,account,photo);
+ if(existsSync(join(repo,'scripts/audit-tests/http/founding.mjs')))await(await import('./founding.mjs')).runFounding(ctx);assert.equal(ctx.blocked.length,0,'Unexpected nonlocal request attempt');ctx.receipt.results=ctx.results;ctx.receipt.localRequests=ctx.requests.length;ctx.receipt.nonlocalRequests=0;writeFileSync(join(reportDir,'acceptance.json'),JSON.stringify(ctx.receipt,null,2)+'\n');if(ctx.results.some(r=>r.status!=='PASS'))process.exitCode=1;}catch(e){console.error('FAIL isolated setup: '+redact(e.message));if(ctx)writeFileSync(join(reportDir,'acceptance.json'),JSON.stringify({...ctx.receipt,results:ctx.results,setupFailure:redact(e.message)},null,2)+'\n');process.exitCode=1;}finally{if(ctx){ctx.edge.kill('SIGTERM');await ctx.db.end({timeout:2});}await cleanup();}}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>{void cleanup().finally(()=>process.exit(124));});
  if(process.argv.includes('--cleanup'))await cleanup();else await run();
