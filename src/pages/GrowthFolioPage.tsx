@@ -1,4 +1,5 @@
-import { Link, useParams } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import TetolBreadcrumb from "@/components/TetolBreadcrumb";
@@ -11,6 +12,14 @@ const GrowthFolioPage = () => {
   const { growthId } = useParams();
   const growth = findGrowth(growthId);
   useDocumentTitle(growth ? `${growth.title} · Growth folio` : "Growth folio");
+
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (growth && hash === "#folio-agent-garden") {
+      document.getElementById("folio-agent-garden")?.focus();
+    }
+  }, [growth, hash]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">

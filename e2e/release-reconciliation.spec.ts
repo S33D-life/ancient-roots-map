@@ -37,8 +37,14 @@ for (const width of [1280, 390]) {
     await page.getByRole("link", { name: "Return to Council" }).click();
     await expect(page).toHaveURL(/\/council-of-life$/);
     await page.goto("/golden-dream");
-    await expect(page.getByRole("link", { name: "Growth folio · One Circle · Many Surfaces" })).toBeVisible();
-    await page.goto("/golden-dream/growth/one-circle-many-surfaces");
+    const growth = page.getByRole("region", { name: "Growth Folios" }).getByRole("listitem").filter({
+      has: page.getByRole("heading", { name: "One Circle · Many Surfaces", exact: true }),
+    });
+    const folioLink = growth.getByRole("link", { name: "Read Growth Folio", exact: true });
+    await expect(folioLink).toBeVisible();
+    await expect(folioLink).toHaveAttribute("href", "/golden-dream/growth/one-circle-many-surfaces");
+    await folioLink.click();
+    await expect(page).toHaveURL(/\/golden-dream\/growth\/one-circle-many-surfaces$/);
     const folio = page.locator("article");
     await expect(folio.getByRole("heading", { name: "One Circle · Many Surfaces" })).toBeVisible();
     await expect(folio.getByRole("list", { name: "Public maturity: Growing" })).toBeVisible();

@@ -91,7 +91,7 @@ describe("Growth Folio", () => {
     renderFolio();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Return to the Crown/ })).toHaveAttribute("href", "/golden-dream");
+    expect(screen.getByRole("link", { name: /Return to the Crown/ })).toHaveAttribute("href", "/golden-dream#growing");
   });
 
   it("renders as a scoped Living Parchment sheet without changing the site theme", () => {
