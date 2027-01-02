@@ -7,11 +7,14 @@ await db.exec('RESET ROLE; ALTER TABLE auth.users ADD COLUMN email_confirmed_at 
 await db.exec(readFileSync('supabase/migrations/20261121152000_founding_grove_entitlements.sql','utf8'));
 const backer=id(100),wrong=id(101);
 await as(null,'service_role');
-const token=(await db.query('SELECT issue_founding_grove_invitation($1,$2,$3) AS token',['fictional-backer-001','backer@example.invalid','2027-01-31'])).rows[0].token;
+const token=(await db.query('SELECT issue_founding_grove_invitation($1,$2,$3) AS token',['fictional-backer-001','backer@example.invalid',new Date(Date.now()+30*86400000).toISOString()])).rows[0].token;
+// Check the original release default and exercise a genuinely future boundary.
+await db.exec('RESET ROLE');
+assert.equal((await db.query(`UPDATE founding_grove_invitations SET not_before=now()+interval '1 day' WHERE backer_reference='fictional-backer-001' AND not_before='2026-12-21T00:00:00Z'::timestamptz RETURNING id`)).rows.length,1);
 await as(null,'anon');await assert.rejects(()=>db.query('SELECT activate_founding_grove($1)',[token]));
 await db.exec(`RESET ROLE; INSERT INTO auth.users(id,email,email_confirmed_at) VALUES('${backer}','backer@example.invalid',now()),('${wrong}','wrong@example.invalid',now());`);
 await as(wrong);await assert.rejects(()=>db.query('SELECT activate_founding_grove($1)',[token]));
-await as(backer);await assert.rejects(()=>db.query('SELECT activate_founding_grove($1)',[token])); // not before Dec 21
+await as(backer);await assert.rejects(()=>db.query('SELECT activate_founding_grove($1)',[token])); // not yet open
 // Fictional fixture only: simulate an open invitation without accepting client time.
 await db.exec('RESET ROLE; UPDATE founding_grove_invitations SET not_before=now()-interval \'1 day\';');
 await as(backer);
@@ -34,7 +37,7 @@ await db.exec('RESET ROLE; UPDATE founding_grove_invitations SET revoked_at=now(
 await as(backer);assert.equal((await db.query('SELECT * FROM activate_founding_grove($1)',[token])).rows[0].id,first.id);
 assert.equal((await db.query('SELECT * FROM founding_grove_entitlements')).rows.length,1);
 if(db.connectSession){
- await as(null,'service_role');const raceToken=(await db.query('SELECT issue_founding_grove_invitation($1,$2,$3) AS token',['fictional-race-backer','wrong@example.invalid','2027-01-31'])).rows[0].token;
+ await as(null,'service_role');const raceToken=(await db.query('SELECT issue_founding_grove_invitation($1,$2,$3) AS token',['fictional-race-backer','wrong@example.invalid',new Date(Date.now()+30*86400000).toISOString()])).rows[0].token;
  await db.exec("RESET ROLE; UPDATE founding_grove_invitations SET not_before=now()-interval '1 day' WHERE backer_reference='fictional-race-backer'");
  const a=await sessionAs(db,wrong),b=await sessionAs(db,wrong),inspector=await db.connectSession();const pid=(await b.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
  try{
